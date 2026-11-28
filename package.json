@@ -1,7 +1,7 @@
 {
-  "name": "paie-legale",
+  "name": "paie-francaise",
   "version": "1.0.0",
-  "description": "Beta: the legal rules of a French payroll in publicodes, derived from modele-social; published versions may still be rewritten",
+  "description": "Beta: the rules of a French payroll in publicodes, derived from modele-social; published versions may still be rewritten",
   "license": "MIT",
   "author": "Publipay",
   "type": "module",
@@ -10,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/publipay/paie-legale.git"
+    "url": "git+https://github.com/publipay/paie-francaise.git"
   },
   "exports": {
     ".": {

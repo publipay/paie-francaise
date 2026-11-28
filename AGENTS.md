@@ -1,4 +1,4 @@
-# paie-legale
+# paie-francaise
 
 The legal rules of a French payroll in publicodes, derived from modele-social 11.1.0 (MIT), extended by the package `conventions-collectives` and used by Publipay. The design and the migration from modele-social are in publipay's `src/payroll-core/docs/own-social-model.md`, with the correspondence table of the rule names (`own-social-model-names.csv`).
 

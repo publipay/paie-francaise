@@ -1,4 +1,4 @@
-modele-social 11.1.0,paie-legale,note
+modele-social 11.1.0,paie-francaise,note
 SMIC,paie . paramètres . SMIC,
 SMIC . horaire,paie . paramètres . SMIC . horaire,
 SMIC . horaire . début d'année,,"non atteint par une paie (ni payroll-core, ni couches, ni conventions)"

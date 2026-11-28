@@ -1,6 +1,6 @@
-# Paie légale française en publicodes
+# Paie française en publicodes
 
-Les **règles légales d’une paie française** (cotisations, assiettes, plafonds, réductions, CSG et CRDS, net imposable, prélèvement à la source…) en langage [publicodes](https://publi.codes), lisibles, datées et versionnées. Le package [`conventions-collectives`](https://www.npmjs.com/package/conventions-collectives) ajoute à ces règles celles des conventions collectives.
+Les **règles d’une paie française** (cotisations, assiettes, plafonds, réductions, CSG et CRDS, net imposable, prélèvement à la source…) en langage [publicodes](https://publi.codes), lisibles, datées et versionnées. Le package [`conventions-collectives`](https://www.npmjs.com/package/conventions-collectives) ajoute à ces règles celles des conventions collectives.
 
 > **Bêta.** Tant que dure la bêta, une version déjà publiée peut encore être corrigée ou réécrite. Les versions npm portent le suffixe `-beta` (par exemple `2026.12.1-beta`).
 
@@ -22,7 +22,7 @@ Ce n’est **pas une source officielle** : les règles sont fournies sans garant
 
 ```js
 import Engine from "publicodes";
-import { COMPILED_LAYERS, RULE_LAYERS } from "paie-legale";
+import { COMPILED_LAYERS, RULE_LAYERS } from "paie-francaise";
 
 const layers = await Promise.all(RULE_LAYERS.map((name) => COMPILED_LAYERS[name].at(-1).loadRules()));
 const engine = new Engine(Object.assign({}, ...layers));

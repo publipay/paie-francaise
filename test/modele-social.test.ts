@@ -1,8 +1,8 @@
 /**
- * Differential check of the migration from modele-social 11.1.0: every rule of paie-legale taken
+ * Differential check of the migration from modele-social 11.1.0: every rule of paie-francaise taken
  * from modele-social (docs/modele-social.csv) gives the same value as there, for situations of
  * employees (an employee's modele-social situation sets `dirigeant` to `non`, the value
- * paie-legale's cuts stand for).
+ * paie-francaise's cuts stand for).
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -15,7 +15,7 @@ const quiet = { logger: { log() {}, warn() {}, error() {} } };
 const layers = await Promise.all(RULE_LAYERS.map((name) => COMPILED_LAYERS[name].at(-1)!.loadRules()));
 const rules = Object.assign({}, ...layers) as Record<string, Rule>;
 
-/** modele-social's names and their paie-legale names (docs/modele-social.csv). */
+/** modele-social's names and their paie-francaise names (docs/modele-social.csv). */
 const NAMES = new Map(
   readFileSync(new URL("../docs/modele-social.csv", import.meta.url), "utf8")
     .trim().split("\n").slice(1)
@@ -51,7 +51,7 @@ const SITUATIONS: Record<string, Record<string, string | number>> = {
   },
 };
 
-describe("paie-legale against modele-social 11.1.0", () => {
+describe("paie-francaise against modele-social 11.1.0", () => {
   const ours = new Engine(rules, quiet);
   const theirs = new Engine(modeleSocial as Record<string, Rule>, quiet);
   const names = [...NAMES].filter(([old]) => old in theirs.getParsedRules() && !CHANGED.has(old));

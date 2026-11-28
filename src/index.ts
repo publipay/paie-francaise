@@ -1,6 +1,6 @@
 import type { Rule } from "publicodes";
 
-/** An immutable version of a rule layer of paie-legale. */
+/** An immutable version of a rule layer of paie-francaise. */
 export type RuleLayerVersion = {
   version: string;
   /** Date from which the version applies (YYYY-MM-DD). */
