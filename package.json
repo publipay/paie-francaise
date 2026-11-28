@@ -1,0 +1,47 @@
+{
+  "name": "paie-legale",
+  "version": "1.0.0",
+  "description": "Beta: the legal rules of a French payroll in publicodes, derived from modele-social; published versions may still be rewritten",
+  "license": "MIT",
+  "author": "Publipay",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/publipay/paie-legale.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "rules"
+  ],
+  "scripts": {
+    "compile-rules": "node scripts/compile-rules.ts",
+    "build": "npm run compile-rules && tsc -p tsconfig.build.json",
+    "typecheck": "npm run compile-rules && tsc --noEmit",
+    "test": "npm run compile-rules && node --test \"test/**/*.test.ts\"",
+    "prepare": "npm run build",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "publicodes": "^1.10.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "modele-social": "11.1.0",
+    "publicodes": "^1.10.4",
+    "typescript": "^5",
+    "yaml": "^2.9.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
