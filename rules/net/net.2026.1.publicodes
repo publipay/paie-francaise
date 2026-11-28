@@ -82,18 +82,23 @@ paie . net . imposable . heures supplémentaires et complémentaires défiscalis
   somme:
     - salaire . heures supplémentaires
     - salaire . heures complémentaires
-  plafond:
-    produit:
-      - variations:
-          - si: date >= 01/01/2022
-            alors: 7500 €/an
-          - sinon: 5000 €/an
-      - 1 / (1 - (98.25 / 100) * (6.8 / 100))
-    unité: €/an
-    arrondi: oui
+  plafond: plafond annuel
   arrondi: oui
   références:
     DSN: https://dsn-info.custhelp.com/app/answers/detail/a_id/2110
+paie . net . imposable . heures supplémentaires et complémentaires défiscalisées . plafond annuel:
+  titre: Plafond annuel des heures supplémentaires et complémentaires défiscalisées
+  description: |
+    7 500 € de rémunération nette par an (5 000 € avant 2022), majorés de la CSG déductible
+    (6,8 % sur 98,25 % de la rémunération) pour un montant brut.
+  produit:
+    - variations:
+        - si: date >= 01/01/2022
+          alors: 7500 €/an
+        - sinon: 5000 €/an
+    - 1 / (1 - (98.25 / 100) * (6.8 / 100))
+  unité: €/an
+  arrondi: oui
 paie . net . imposable . sans déductions:
   description: Le net imposable avant les exonérations et déductions
   somme:

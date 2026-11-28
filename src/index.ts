@@ -11,4 +11,4 @@ export type RuleLayerVersion = {
   loadRules: () => Promise<Record<string, Rule>>;
 };
 
-export { COMPILED_LAYERS, RULE_LAYERS } from "./compiled/index.ts";
+export { COMPILED_LAYERS, PACKAGE_VERSION, RULE_LAYERS } from "./compiled/index.ts";

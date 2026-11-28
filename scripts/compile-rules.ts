@@ -127,6 +127,9 @@ writeFileSync(
 import type { Rule } from "publicodes";
 import type { RuleLayerVersion } from "../index.ts";
 
+/** The version of the package, recorded by an application with the results it computes. */
+export const PACKAGE_VERSION = ${JSON.stringify(JSON.parse(readFileSync("package.json", "utf8")).version)};
+
 /** The rule layers, in merge order. */
 export const RULE_LAYERS = ${JSON.stringify(layers)} as const;
 
