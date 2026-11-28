@@ -1,0 +1,147 @@
+# L'employeur et son établissement : effectif, commune, taux AT, versement mobilité.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+---
+paie . employeur:
+  icônes: 🏢🧑‍💼👷‍♂️🧑‍🏭
+paie . employeur . établissement: null
+paie . employeur . établissement . commune:
+  icônes: 📍
+  question: Dans quelle commune l'établissement est-il implanté ?
+  API: commune
+  variations:
+    - si:
+        est défini: nom
+      alors:
+        texte: "{{ nom }} ({{ code postal }})"
+    - sinon: nom
+paie . employeur . établissement . commune . code postal: null
+paie . employeur . établissement . commune . département: null
+paie . employeur . établissement . commune . département . outre-mer:
+  par défaut: non
+  une de ces conditions:
+    - département = 'Guadeloupe'
+    - département = 'Martinique'
+    - département = 'Guyane'
+    - département = 'La Réunion'
+    - département . outre-mer . Mayotte
+paie . employeur . établissement . commune . département . outre-mer . Guadeloupe Réunion Martinique:
+  icônes: 🇬🇵 🇷🇪 🇲🇶
+  une de ces conditions:
+    - département = 'Guadeloupe'
+    - département = 'Martinique'
+    - département = 'La Réunion'
+paie . employeur . établissement . commune . département . outre-mer . Mayotte:
+  valeur: département = 'Mayotte'
+  icônes: 🇾🇹
+paie . employeur . établissement . commune . nom:
+  titre: Commune
+paie . employeur . établissement . commune . taux versement mobilité:
+  par défaut: 0
+  unité: "%"
+  références:
+    Moteur de recherche versement mobilité: https://www.urssaf.fr/portail/home/taux-et-baremes/versement-mobilite.html
+    Fiche Urssaf: https://www.urssaf.fr/accueil/employeur/cotisations/liste-cotisations/versement-mobilite.html
+    "Versement mobilité : êtes-vous concerné ?": https://www.economie.gouv.fr/entreprises/versement-mobilite-tr
+paie . employeur . établissement . taux AT:
+  description: |
+    Le taux de la cotisation AT/MP est déterminé pour chaque établissement en fonction des éléments suivants :
+
+    - Activité principale
+    - Taille de l'établissement
+    - Secteur d'activité
+    - Fréquence et la gravité des sinistres (accidents du travail, maladies professionnelles) survenus
+
+    Si vous ne connaissez pas le taux de l'établissement, cliquez sur « Passer  ».
+  question: Quel est le taux de la cotisation AT/MP pour l'établissement ?
+  unité: "%"
+  par défaut: taux collectif
+  références:
+    Connaître le taux AT/MP de votre entreprise sur votre compte AT/MP: https://www.ameli.fr/entreprise/votre-entreprise/cotisation-atmp
+    Comment calculer les cotisations accidents du travail et maladies professionnelles (AT/MP) ?: https://entreprendre.service-public.fr/vosdroits/F33665
+  plancher: paie . cotisations . accidents du travail . taux minimum
+paie . employeur . établissement . taux AT . taux collectif:
+  question: De quel domaine d'activité dépend votre entreprise ?
+  par défaut: paie . cotisations . accidents du travail . taux moyen
+  unité: "%"
+  note: Les taux collectifs spécifiques du régime Alsace-Moselle ne sont pas implémentés
+paie . employeur . effectif:
+  unité: employé
+  variations:
+    - si: seuil = 'moins de 5'
+      alors: 4 employé
+    - si: seuil = 'moins de 11'
+      alors: 10 employé
+    - si: seuil = 'moins de 20'
+      alors: 19 employé
+    - si: seuil = 'moins de 50'
+      alors: 49 employé
+    - si: seuil = 'moins de 150'
+      alors: 149 employé
+    - si: seuil = 'moins de 250'
+      alors: 249 employé
+    - si: seuil = 'plus de 250'
+      alors: 250 employé
+paie . employeur . effectif . seuil:
+  titre: seuil d’effectif
+  question: Quel est l’effectif de l’entreprise ?
+  description: |
+    De nombreuses cotisations patronales varient selon l’effectif de l’entreprise.
+    Le franchissement d’un seuil à la hausse n’est pris en compte que s’il est atteint ou dépassé pendant 5 années civiles consécutives.
+  une possibilité:
+    - moins de 5
+    - moins de 11
+    - moins de 20
+    - moins de 50
+    - moins de 150
+    - moins de 250
+    - plus de 250
+  par défaut: "'moins de 5'"
+paie . employeur . effectif . seuil . moins de 11:
+  titre: entre 5 et 10
+paie . employeur . effectif . seuil . moins de 150:
+  titre: entre 50 et 149
+paie . employeur . effectif . seuil . moins de 20:
+  titre: entre 11 et 19
+paie . employeur . effectif . seuil . moins de 250:
+  titre: entre 150 et 249
+paie . employeur . effectif . seuil . moins de 5: null
+paie . employeur . effectif . seuil . moins de 50:
+  titre: entre 20 et 49
+paie . employeur . effectif . seuil . plus de 250:
+  titre: 250 et plus
+paie . employeur . ratio alternants:
+  question: Quelle est la fraction de contrats d’alternance dans l’effectif moyen de l’entreprise ?
+  titre: Fraction d’alternants
+  description: |
+    Cette fraction détermine la contribution supplémentaire pour l’apprentissage
+    pour les entreprises concernées.
+  suggestions:
+    1%: 1%
+    5%: 5%
+  par défaut: 0%
+paie . employeur . association non lucrative:
+  experimental: oui
+  description: L’entreprise est une association non lucrative
+  question: S’agit-il d’une association à but non lucratif ?
+  par défaut: non
+paie . employeur . date de création:
+  question: Quelle est votre date de début d’activité ?
+  par défaut: 01/01/2021
+  description: |
+    La date de début d’activité (ou date de création) est fixée lors de la
+    déclaration de votre entreprise.
+
+    Vous pouvez [renseigner votre entreprise](/), pour préremplir
+    automatiquement cette information.
+
+    Si vous n’avez pas le jour exact, le mois suffit en général pour une bonne
+    approximation.
+  suggestions:
+    Début d’année: paie . période . début d'année
+    Début 2025: 01/01/2025
+    Il y a plus de 10 ans: 01/01/2016
+  type: date

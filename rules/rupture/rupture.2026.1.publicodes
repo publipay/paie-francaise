@@ -1,0 +1,264 @@
+# La fin du contrat : indemnités de rupture, contribution patronale, indemnités du CDD.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+# Previously the rule layer termination of payroll-core:
+# The end of the employment contract, which modele-social does not have: the indemnities of a
+# dismissal, a conventional termination and a retirement.
+#
+# Extension of modele-social. payroll-core computes, on the payslip of the month the contract
+# ends, the indemnity paid (the legal one by default, or the amount entered: C. trav. L1234-9 and
+# R1234-2 for a dismissal, L1237-13 for a conventional termination, L1237-7 for a retirement at the
+# employer's initiative, D1237-1 for a voluntary retirement; see termination.ts) and splits it
+# (BOSS, Indemnités de rupture):
+# - the part excluded from the contributions and from the CSG and CRDS, and the part excluded from
+#   the contributions only: paid with the net pay (`versement`, a deduction from the net pay,
+#   negative), outside the gross;
+# - the part subject to the contributions: in the gross, through modele-social's bonuses
+#   (`primes`, replaced in the gross and the net social amount only), so that every contribution
+#   applies to it; except for a voluntary retirement, it is taken out of modele-social's CSG and
+#   CRDS base, whose 1.75 % abatement it does not have (CSS L136-1-1 III 5°).
+# The CSG and CRDS of the last two parts are computed here without abatement (`assiette CSG`): the
+# CSG at modele-social's rates of the activity income, deductible on the taxable part only (CGI 154
+# quinquies), whose base payroll-core sets (`assiette CSG imposable`). The taxable net gets the
+# taxable part of the indemnity (CGI 80 duodecies) less its deductible CSG and contributions,
+# instead of the subject part already in the gross and its contributions (`net imposable`, which
+# payroll-core sets). The employer's contribution of 40 % on the part
+# excluded from the contributions of a conventional termination or a retirement at the employer's
+# initiative (CSS L137-12) is set by payroll-core. The forfait social is not due (L137-15 3°).
+#
+# Version 2026.2: the conventional termination, the retirements, the amount entered and the part
+# subject to contributions; version 2026.1 had the legal dismissal indemnity within two ceilings.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+  - Code du travail, articles L1237-13 (LEGIARTI000019071182 ; indemnité spécifique de rupture conventionnelle au moins égale à l'indemnité de L1234-9) et D1237-1 (LEGIARTI000018537484 ; indemnité de départ en retraite d'un demi-mois après dix ans d'ancienneté, un mois après quinze, un mois et demi après vingt, deux mois après trente), lus sur Légifrance le 28 octobre 2026.
+  - "Code de la sécurité sociale, article L137-12 (LEGIARTI000053282399, version du 31 décembre 2025 : contribution patronale de 40 % sur la part exclue de l'assiette des cotisations des indemnités de mise à la retraite et de rupture conventionnelle), et code général des impôts, article 80 duodecies (LEGIARTI000051200373 : fractions non imposables des indemnités de licenciement, de mise à la retraite, dans la limite de cinq plafonds, et de rupture conventionnelle, imposable pour un salarié en droit de bénéficier d'une pension de retraite), lus sur Légifrance le 28 octobre 2026."
+  - "BOSS, Indemnités de rupture, § 840 à § 1030 (rupture conventionnelle individuelle : montant minimal, exonération de cotisations dans la limite de deux PASS indépendamment de l'impôt, CSG et CRDS sans abattement au-delà du montant légal ou conventionnel, contribution patronale de 40 % pour les ruptures dont le terme est postérieur au 1er janvier 2026) et § 1540 à § 1660 (départ volontaire à la retraite soumis dans les conditions de droit commun ; mise à la retraite : exonérations et contribution patronale), https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/indemnites-de-rupture.html"
+  - Code du travail, articles L1234-9 (LEGIARTI000035644154 ; indemnité de licenciement après 8 mois d'ancienneté ininterrompus, sauf faute grave) et L1234-11 (LEGIARTI000053153313, version du 24 décembre 2025 ; la période de suspension n'entre pas en compte dans l'ancienneté), lus sur Légifrance le 28 octobre 2026.
+  - "Code du travail, articles R1234-1 (LEGIARTI000035644687 ; années incomplètes au prorata des mois complets), R1234-2 (LEGIARTI000035644692 ; un quart de mois de salaire par année jusqu'à dix ans, un tiers au-delà) et R1234-4 (LEGIARTI000035644695 ; salaire de référence : moyenne des douze derniers mois ou tiers des trois derniers), dans leur version du 27 septembre 2017 (décret n° 2017-1398), lus sur Légifrance le 28 octobre 2026."
+  - "BOSS, Indemnités de rupture, § 40 à § 100 (principes) et § 240 à § 380 (indemnités de licenciement pour motif personnel : fraction non imposable, exclusion de l'assiette des cotisations dans la limite de deux PASS, CSG et CRDS, forfait social), https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/indemnites-de-rupture.html"
+  - BOSS, Montant net social, questions 20 et 21 (les indemnités de rupture sont prises en compte dans le montant net social), https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html
+---
+paie . rupture:
+  titre: Rupture du contrat de travail
+  description: Sommes versées à la fin du contrat de travail.
+paie . rupture . indemnités CDD:
+  applicable si: contrat . CDD
+  note: Ces indemnités sont versées à la fin du contrat, mais dans le simulateur elles sont réparties sur les salaires mensuels de la durée du contrat. Cela est dû à une limitation du moteur de calcul, qui ne gère pas encore la temporalité.
+  somme:
+    - fin de contrat
+    - congés payés
+paie . rupture . indemnités CDD . congés payés:
+  titre: indemnité compensatrice de congés payés
+  description: |
+    Le salarié en CDD bénéficie des mêmes droits à congés payés que le salarié
+    en CDI. Il acquiert et prend ses congés payés dans les mêmes conditions.
+
+    Il est cependant courant que le salarié ne puisse pas prendre tous ses
+    congés avant le terme de son contrat, il bénéficie alors d'une indemnité
+    compensatrice de congés payés versée par l'employeur.
+
+    Il existe deux méthodes pour calculer l'indemnité de congés non pris.
+
+    ### Méthode "du dixième"
+
+    Ce mode de calcul sera le plus souvent favorable au salarié lorsque celui-ci
+    a accompli des heures supplémentaires. Une indemnité égale au dixième de la
+    rémunération brute totale perçue par le salarié au cours de la période de
+    référence.
+
+    ### Méthode "maintien du salaire"
+
+    Cette méthode sera le plus souvent favorable au salarié lorsque celui-ci a
+    bénéficié d’une augmentation de salaire.
+
+    Pour effectuer le calcul, l'employeur peut tenir compte soit :
+    - de l'horaire réel du mois,
+    - du nombre moyen de jours ouvrés (ou ouvrables),
+    - du nombre réel de jours ouvrés (ou ouvrables).
+  unité: €/mois
+  non applicable si:
+    une de ces conditions:
+      - paie . contrat . CDD . congés pris . proportion = 100%
+      - paie . contrat . CDD . reconduction en CDI
+  le maximum de:
+    - Méthode du dixième
+    - Méthode du maintien de salaire
+  note: |
+    L'indemnité est versée à la fin du contrat, sauf si le CDD se poursuit par un CDI.
+    À noter, la loi El Khomri modifie l'article L3141-12:
+    - avant : Les congés peuvent être pris dès l'ouverture des droits
+    - maintenant : Les congés peuvent être pris dès l’embauche
+  références:
+    Comment calculer l'indemnité de congés payés du salarié ?: https://www.service-public.fr/particuliers/vosdroits/F33359
+    Code du travail - Article L3141-24: https://www.legifrance.gouv.fr/affichCodeArticle.do?cidTexte=LEGITEXT000006072050&idArticle=LEGIARTI000006902661&dateTexte=&categorieLien=cid
+    assiette de l'indemnité, circulaire DRT 18 du 30 octobre 1990: http://conseillerdusalarie.free.fr/Docs/TextesFrance/19901030Circulaire_DRT_90_18_du_30_octobre_1990_CDD_Travail_temporaire.htm
+    Méthode du maintien de salaire: https://www.service-public.fr/particuliers/vosdroits/F33359
+paie . rupture . indemnités CDD . congés payés . assiette:
+  privé: oui
+  titre: Assiette pour le calcul de l'indemnité de congés payés
+  description: |-
+    Pendant ses congés, le salarié ne perçoit pas son salaire. Il perçoit une indemnité de congés payés.
+    Toutes les sommes ayant le caractère de salaire sont prises en compte pour déterminer l'indemnité de congés payés. Les autres sommes ne sont pas prise en compte.
+  somme:
+    - contrat . salaire de base
+    - salaire . heures supplémentaires
+    - salaire . heures complémentaires
+    - avantages en nature
+    - salaire . primes . ancienneté
+    - salaire . primes . activité
+    - indemnités CDD . fin de contrat
+paie . rupture . indemnités CDD . congés payés . Méthode du dixième:
+  produit:
+    - assiette
+    - 10%
+  abattement: paie . contrat . CDD . congés pris . proportion
+paie . rupture . indemnités CDD . congés payés . Méthode du maintien de salaire:
+  produit:
+    - assiette
+    - paie . contrat . CDD . congés pris . proportion par rapport aux jours ouvrés
+paie . rupture . indemnités CDD . fin de contrat:
+  titre: indemnité de fin de contrat
+  alias: prime de précarité
+  applicable si: contrat . CDD . indemnité de fin de contrat
+  produit:
+    - somme:
+        - contrat . salaire de base
+        - avantages en nature . montant
+        - salaire . primes
+        - salaire . heures supplémentaires
+    - 10%
+  références:
+    Code du travail - Article L1243-8: https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006189459
+    service-public.fr: https://www.service-public.fr/particuliers/vosdroits/F40
+
+paie . rupture . indemnité:
+  titre: Indemnité de rupture
+  description: Indemnité versée à la fin du contrat, que payroll-core répartit selon son régime.
+
+paie . rupture . indemnité . non soumise à cotisations:
+  titre: Indemnité de rupture non soumise à cotisations
+  description: |
+    Part exclue de l'assiette des cotisations, que payroll-core renseigne : versée avec le salaire
+    net, hors du salaire brut.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . rupture . indemnité . versement:
+  titre: Indemnité de rupture (non soumise à cotisations)
+  description: Part non soumise à cotisations, versée avec le salaire net.
+  unité: €/mois
+  valeur: (- non soumise à cotisations)
+
+paie . rupture . indemnité . soumise à cotisations:
+  titre: Indemnité de rupture soumise à cotisations
+  description: |
+    Part soumise aux cotisations, que payroll-core renseigne : elle fait partie du salaire brut.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . rupture . indemnité . hors abattement CSG:
+  titre: Part soumise à cotisations hors de l'assiette abattue de la CSG
+  description: |
+    Part soumise aux cotisations dont la CSG et la CRDS sont calculées ici sans abattement, retirée
+    de l'assiette de modele-social ; nulle pour un départ volontaire à la retraite, soumis dans les
+    conditions de droit commun. Renseignée par payroll-core.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . rupture . indemnité . assiette CSG:
+  titre: Assiette de la CSG et de la CRDS de l'indemnité de rupture
+  description: |
+    Part de l'indemnité soumise à la CSG et à la CRDS sans abattement : au-delà de la part qui en
+    est exclue. Renseignée par payroll-core.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . rupture . indemnité . assiette CSG imposable:
+  titre: Part imposable de l'assiette de la CSG
+  description: |
+    Part de l'assiette de la CSG qui est imposable, seule à ouvrir droit à la CSG déductible.
+    Renseignée par payroll-core.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . rupture . indemnité . imposable:
+  titre: Part imposable de l'indemnité de rupture
+  description: |
+    Fraction imposable de l'indemnité (CGI 80 duodecies), que payroll-core renseigne.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . rupture . indemnité . CSG déductible:
+  titre: CSG déductible sur l'indemnité de rupture
+  description: CSG au taux des revenus d'activité, sans abattement, sur la part imposable.
+  unité: €/mois
+  produit:
+    - assiette CSG imposable
+    - paie . cotisations . CSG CRDS . CSG . déductible . taux
+
+paie . rupture . indemnité . CSG non déductible et CRDS:
+  titre: CSG non déductible et CRDS sur l'indemnité de rupture
+  description: |
+    CSG non déductible sur la part imposable, toute la CSG sur la part non imposable, et la CRDS,
+    sans abattement.
+  unité: €/mois
+  somme:
+    - produit:
+        - assiette CSG imposable
+        - paie . cotisations . CSG CRDS . CSG . non déductible . taux
+    - produit:
+        - valeur: assiette CSG - assiette CSG imposable
+        - somme:
+            - paie . cotisations . CSG CRDS . CSG . déductible . taux
+            - paie . cotisations . CSG CRDS . CSG . non déductible . taux
+    - produit:
+        - assiette CSG
+        - paie . cotisations . CSG CRDS . CRDS . taux
+
+paie . rupture . indemnité . net imposable:
+  titre: Indemnité de rupture dans le net imposable
+  description: |
+    Correction du net imposable de modele-social, que payroll-core renseigne : la part imposable
+    de l'indemnité diminuée de la CSG déductible et des cotisations déductibles de sa part
+    imposable, à la place de la part soumise déjà dans le salaire brut et de ses cotisations.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . rupture . contribution patronale:
+  titre: Contribution patronale sur les indemnités de rupture conventionnelle et de mise à la retraite
+  description: |
+    Contribution de 40 % sur la part exclue de l'assiette des cotisations (CSS L137-12), que
+    payroll-core renseigne.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . rupture . primes:
+  titre: Primes avec l'indemnité de rupture soumise à cotisations
+  description: |
+    La part de l'indemnité soumise aux cotisations fait partie du salaire brut et du montant net
+    social, comme les primes.
+  remplace:
+    références à: paie . salaire . primes
+    dans:
+      - paie . assiettes . brut
+      - paie . net . social
+  unité: €/mois
+  somme:
+    - paie . salaire . primes
+    - indemnité . soumise à cotisations
+
+paie . rupture . assiette CSG avant abattement:
+  titre: Assiette de la CSG avant abattement, sans l'indemnité de rupture
+  description: |
+    L'assiette de la CSG et de la CRDS de modele-social, avant son abattement, sans la part de
+    l'indemnité dont elles sont calculées ici.
+  remplace:
+    références à: paie . assiettes . cotisations . sans prévoyance
+    dans: paie . cotisations . CSG CRDS . assiette de base . assiette avant abattement
+  unité: €/mois
+  valeur: paie . assiettes . cotisations . sans prévoyance - indemnité . hors abattement CSG

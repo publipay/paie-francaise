@@ -1,0 +1,189 @@
+# Les nets : net social, net imposable, net avant impôt, net à payer.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+# Previously the rule layer taxable-income of payroll-core:
+# Taxable net salary (net imposable): correction of modele-social for the provident insurance.
+#
+# modele-social adds the whole employer provident share (`prévoyances . employeur`) to the
+# taxable net, and caps only the employee share. Under article 83 1° quater of the CGI
+# (BOI-RSA-BASE-30-10-20 of 10 August 2026, § 200, 270 and 290), the employee contributions and the employer share
+# other than health costs (incapacity, disability, death) are deductible up to 5 % of the
+# social security ceiling plus 2 % of the gross salary, within 2 % of 8 ceilings: only the
+# excess is taxable. The employer share of the health insurance is taxable from the first euro.
+# Proposed upstream in the `impot-prevoyance-deductible` branch of the publipay/mon-entreprise
+# fork: stop using this layer with a modele-social release that includes the fix.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+  - Code général des impôts, article 83, 1° quater (déduction des cotisations de prévoyance complémentaire dans la limite de 5 % du plafond de la sécurité sociale et de 2 % de la rémunération, sans excéder 2 % de 8 plafonds).
+  - "BOFiP BOI-RSA-BASE-30-10-20 du 10 août 2026 : § 200 (cotisations déductibles, part patronale des frais de santé imposable), § 270 (limite de déduction), § 140 (rémunération annuelle brute) et § 290 (sort des cotisations excédentaires), lu le 1er novembre 2026, https://bofip.impots.gouv.fr/bofip/5956-PGP.html/identifiant=BOI-RSA-BASE-30-10-20-20260810"
+---
+paie . net:
+  description: C'est la rémunération nette de cotisations. Elle inclut le salaire net, mais également des éléments de rémunération en nature comme les avantages en nature, les titres restaurants ou les prévoyances payées par employeur.
+  somme:
+    - sans revenus de remplacement
+    - absences . revenus de remplacement . net
+paie . net . sans revenus de remplacement:
+  somme:
+    - assiettes . brut
+    - frais . déductible
+  abattement: cotisations . total salarié
+paie . net . avant impôt:
+  titre: Salaire net
+  unité: €/mois
+  résumé: Salaire net avant impôt
+  description: |-
+    C'est le montant que le salarié touche à la fin du mois avant de payer l'impôt sur le revenu.
+    Aussi appelé salaire net à payer avant impôt.
+    Cette somme peut varier en fonction de décisions politiques (augmentation ou diminution des cotisations) alors que le salaire brut est contractuel (pour le changer, il faut signer un avenant au contrat).
+  somme:
+    - net
+    - (- avantages en nature . montant)
+    - (- frais . titres-restaurant . montant)
+paie . net . imposable:
+  titre: Salaire net imposable
+  description: |
+    C'est la base utilisée pour calculer l'impôt sur le revenu.
+  valeur: sans déductions
+  abattement:
+    somme:
+      - frais . déductible
+      - exonération prime d'impatriation
+      - exonération stagiaires et apprentis
+      - heures supplémentaires et complémentaires défiscalisées
+  références:
+    DSN: https://dsn-info.custhelp.com/app/answers/detail/a_id/2110
+paie . net . imposable . exonération prime d'impatriation:
+  description: La prime d'impatriation est une partie de la rémunération exonérée d'impôt sur le revenu.
+  applicable si: régimes spécifiques . impatriés
+  produit:
+    - paie . net . imposable . sans déductions
+    - 30%
+  références:
+    Article 155B du Code général des impôts: https://www.legifrance.gouv.fr/affichCodeArticle.do?cidTexte=LEGITEXT000006069577&idArticle=LEGIARTI000006307476&dateTexte=&categorieLien=cid
+    Bofip: https://bofip.impots.gouv.fr/bofip/5677-PGP
+paie . net . imposable . exonération stagiaires et apprentis:
+  privé: oui
+  description: |
+    Les salaires versés aux apprentis ainsi que les gratifications de stages sont exonérés d'impôt sur le revenu dans la limite d'un SMIC annuel.
+  références:
+    Article 81 bis du Code général des impôts: https://www.legifrance.gouv.fr/affichCodeArticle.do?idArticle=LEGIARTI000029236245&cidTexte=LEGITEXT000006069577
+  applicable si:
+    une de ces conditions:
+      - contrat . apprentissage
+      - contrat . stage
+  valeur: paramètres . SMIC
+paie . net . imposable . heures supplémentaires et complémentaires défiscalisées:
+  unité: €/mois
+  somme:
+    - salaire . heures supplémentaires
+    - salaire . heures complémentaires
+  plafond:
+    produit:
+      - variations:
+          - si: date >= 01/01/2022
+            alors: 7500 €/an
+          - sinon: 5000 €/an
+      - 1 / (1 - (98.25 / 100) * (6.8 / 100))
+    unité: €/an
+    arrondi: oui
+  arrondi: oui
+  références:
+    DSN: https://dsn-info.custhelp.com/app/answers/detail/a_id/2110
+paie . net . imposable . sans déductions:
+  description: Le net imposable avant les exonérations et déductions
+  somme:
+    - net
+    - cotisations . CSG CRDS . non déductible
+    - cotisations . santé . prévoyance . part employeur
+    - cotisations . santé . prévoyance . part salarié . non déductible
+paie . net . imposable . prévoyance déductible:
+  titre: Prévoyance déductible du net imposable
+  description: |
+    Cotisations salariales de prévoyance et de mutuelle, et part patronale de la prévoyance
+    incapacité, invalidité, décès (hors frais de santé), déductibles dans la limite fiscale.
+  unité: €/mois
+  somme:
+    - cotisations . santé . prévoyance . part salarié
+    - cotisations . santé . prévoyance . incapacité invalidité décès . part employeur
+  références:
+    BOFIP BOI-RSA-BASE-30-10-20: https://bofip.impots.gouv.fr/bofip/5956-PGP.html/identifiant=BOI-RSA-BASE-30-10-20-20260810
+
+paie . net . imposable . prévoyance déductible . plafond:
+  titre: Limite de déduction de la prévoyance
+  description: |
+    5 % du plafond de la sécurité sociale plus 2 % de la rémunération brute (y compris la
+    part patronale de la mutuelle, imposable), sans dépasser 2 % de 8 plafonds.
+  unité: €/mois
+  valeur:
+    somme:
+      - 5% * paramètres . plafond sécurité sociale
+      - produit:
+          - 2%
+          - somme:
+              - paie . assiettes . brut
+              - paie . cotisations . santé . complémentaire santé . part employeur
+  plafond: 2% * 8 * paramètres . plafond sécurité sociale
+
+paie . net . imposable . prévoyance déductible . excédent:
+  titre: Prévoyance au-delà de la limite de déduction
+  description: Réintégrée dans le net imposable (parts patronale et salariale).
+  unité: €/mois
+  valeur: >-
+    prévoyance déductible - plafond
+  plancher: 0 €/mois
+
+paie . net . imposable . avant déductions:
+  titre: Net imposable avant les exonérations et déductions
+  description: |
+    Remplace la règle de modele-social : seule la part patronale de la mutuelle est ajoutée
+    au premier euro, la prévoyance ne l'est qu'au-delà de la limite de déduction.
+  unité: €/mois
+  remplace: sans déductions
+  somme:
+    - net
+    - paie . cotisations . CSG CRDS . non déductible
+    - paie . cotisations . santé . complémentaire santé . part employeur
+    - prévoyance déductible . excédent
+paie . net . à payer:
+  titre: Salaire net après impôt
+  résumé: Le salaire net payé
+  type: salaire
+  unité: €/mois
+  description: |
+    C'est le salaire versé sur le compte bancaire du salarié, une fois les cotisations et l'impôt prélevés.
+  références:
+    Explication de l'impôt à la source: https://www.economie.gouv.fr/prelevement-a-la-source
+  somme:
+    - avant impôt
+    - (- paie . impôt . montant)
+paie . net . social:
+  experimental: oui
+  titre: Montant net social
+  résumé: Montant à déclarer pour les demandes de Prime d'activité et de RSA
+  description: |
+    Le montant net social, ou MNS, correspond au montant de référence à déclarer par
+    les allocataires depuis le 1er février 2024 pour bénéficier de la Prime d’activité
+    et du revenu de solidarité active (RSA).
+
+    Le résultat affiché est une estimation qui ne tient pas compte de tous les éléments
+    de votre situation.
+  unité: €/mois
+  somme:
+    - contrat . salaire de base
+    - avantages en nature . montant
+    - salaire . primes
+    - rupture . indemnités CDD
+    - salaire . heures supplémentaires
+    - salaire . heures complémentaires
+    - frais . non déductible
+  abattement:
+    somme:
+      - paie . cotisations . total salarié
+  références:
+    Le montant net social: https://solidarites.gouv.fr/le-montant-net-social
+    Calcul du montant net social: https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html#titre-iicalcul-du-montant-net-social

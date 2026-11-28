@@ -1,0 +1,144 @@
+# Le salaire : primes, taux horaire, heures supplémentaires et complémentaires, contrôle du minimum.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+---
+paie . salaire:
+  titre: "Salaire : primes, taux horaire, contrôle du minimum"
+paie . salaire . taux horaire:
+  unité: €/heure
+  formule: assiette de vérification du SMIC / temps de travail
+paie . salaire . taux horaire . heures supplémentaires:
+  titre: taux horaire (heure supplémentaire)
+  description: |
+    Le taux horaire utilisé pour calculer la rémunération liée au heures supplémentaires. Il intègre les avantages en nature et les primes constituant la contrepartie d'un travail fourni.
+  unité: €/heure
+  formule: (assiette de vérification du SMIC + primes . fin d'année) / contrat . temps de travail
+  références:
+    e-Paye (privé): https://e-paye.com/faq/les-heures-supplementaires-quelles-primes-inclure-dans-la-base-de-calcul-de-la-majoration-pour-heure-supplementaire/
+    rfPaye (privé): https://rfpaye.grouperf.com/article/0168/ms/rfpayems0168_2027146.html
+    legisocial: https://www.legisocial.fr/actualites-sociales/1074-avantage-en-nature-et-heures-supplementaires-les-consequences-sur-le-bulletin-de-paie.html
+paie . salaire . assiette de vérification du SMIC:
+  description: |
+    C'est le salaire pris en compte pour vérifier que le SMIC est atteint.
+  unité: €/mois
+  somme:
+    - contrat . salaire de base
+    - avantages en nature . montant
+    - primes . activité
+  note: |
+    Les primes de fin d'année ou de 13ième mois sont prises en compte dans l'assiette de vérification du SMIC mais seulement le mois où elles sont payées (et non de manière lissée sur l'année), c'est pourquoi nous ne les incluons pas dans cette formule.
+  références:
+    Assiette minimale de cotisations: https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/la-base-de-calcul/lassiette-minimale-des-cotisatio/lassiette-minimale-soumise-a-cot.html
+    Comment vérifier que le SMIC est atteint ?: https://travail-emploi.gouv.fr/droit-du-travail/la-remuneration/article/le-smic
+paie . salaire . contrôle minimum:
+  variations:
+    - si: contrat . stage
+      alors: stage
+    - si: contrat . apprentissage
+      alors: apprentissage
+    - si: contrat . professionnalisation
+      alors: professionnalisation
+    - sinon: smic
+paie . salaire . contrôle minimum . stage:
+  applicable si: contrat . stage
+  type: notification
+  sévérité: avertissement
+  valeur: contrat . salaire de base < contrat . stage . gratification minimale
+  description: La rémunération du stage est inférieure à la [gratification minimale](https://entreprendre.service-public.gouv.fr/vosdroits/F32131).
+paie . salaire . contrôle minimum . apprentissage:
+  applicable si: contrat . apprentissage
+  type: notification
+  sévérité: avertissement
+  valeur: contrat . salaire de base < contrat . apprentissage . rémunération minimale
+  description: |
+    Le salaire saisi est inférieur à la rémunération minimale d’un contrat
+    d’apprentissage.
+  références:
+    Contrat d'apprentissage: https://www.service-public.gouv.fr/particuliers/vosdroits/F2918
+paie . salaire . contrôle minimum . professionnalisation:
+  applicable si: contrat . professionnalisation
+  type: notification
+  sévérité: avertissement
+  valeur: contrat . salaire de base < contrat . professionnalisation . rémunération minimale
+  description: |
+    Le salaire saisi est inférieur à la rémunération minimale d’un contrat de
+    professionnalisation.
+  références:
+    Contrat de professionnalisation: https://www.service-public.gouv.fr/particuliers/vosdroits/F15478
+paie . salaire . contrôle minimum . smic:
+  non applicable si:
+    une de ces conditions:
+      - contrat . stage
+      - contrat . apprentissage
+      - contrat . professionnalisation
+  type: notification
+  sévérité: avertissement
+  valeur: assiette de vérification du SMIC < contrat . temps de travail . SMIC
+  description: Le salaire saisi est inférieur au SMIC.
+paie . salaire . primes:
+  description: |
+    Les primes sont des compléments de salaire versés au salarié en vertu du
+    contrat de travail, de la convention collective, d'un usage d'entreprise, ou
+    bien à titre bénévole par l'employeur.
+
+    Sauf exception, elles sont soumises aux cotisations sociales et à l'impôt
+    sur le revenu.
+  somme:
+    - activité
+    - primes . ancienneté
+    - fin d'année . montant
+paie . salaire . primes . activité:
+  unité: €/mois
+  titre: primes d'activité
+  description: |
+    Primes et gratifications versées en contrepartie, ou à l’occasion du travail, directement liées à l’exécution par le salarié de sa prestation de travail. Tel est le cas, par exemple, d’une prime de vente exclusivement basée sur les résultats du salarié.
+    Ces primes sont prises en compte pour le calcul du salaire minimum
+  somme:
+    - base
+    - conventionnelles
+paie . salaire . primes . activité . base:
+  titre: primes d'activité
+  question: Quel est le montant des primes liées à l'activité du salarié ?
+  par défaut: 0 €/mois
+  plancher: 0 €/mois
+paie . salaire . primes . activité . conventionnelles:
+  valeur: 0 €/mois
+paie . salaire . primes . ancienneté:
+  valeur: 0 €/mois
+paie . salaire . primes . fin d'année:
+  titre: Prime de fin d'année ou de treizième mois
+  question: Le salarié bénéficie-t-il d'un treizième mois ?
+  description: |
+    La prime de treizième mois est un avantage accordé au salarié qui peut être prévu par la convention collective ou le contrat de travail. Elle est généralement versée en fin d'année.
+  par défaut: non
+  note: |
+    Certaines entreprises proposent une prime de fin d'année sur une base de 13,5 mois, 14 mois voire 15 mois.
+paie . salaire . primes . fin d'année . montant:
+  titre: Prime de fin d'année ou de treizième mois
+  description: |
+    Cette prime est le plus souvent versée en une seule fois à la fin de
+    l'année.
+
+    Les salariés à temps partiel ont dont à la prime de fin d'année dans les
+    mêmes conditions que les autres salariés en proportion de leur durée du
+    travail.
+  produit:
+    - assiette de vérification du SMIC * contrat . temps de travail . quotité
+    - (13 mois - 1 an) / 1 an
+paie . salaire . heures supplémentaires:
+  description: La rémunération relative aux heures supplémentaires
+  produit:
+    - taux horaire . heures supplémentaires
+    - somme:
+        - temps de travail . heures supplémentaires
+        - temps de travail . heures supplémentaires . majoration
+paie . salaire . heures complémentaires:
+  description: La rémunération relative aux heures complémentaires
+  produit:
+    - taux horaire . heures supplémentaires
+    - somme:
+        - temps de travail . heures complémentaires
+        - temps de travail . heures complémentaires . majoration

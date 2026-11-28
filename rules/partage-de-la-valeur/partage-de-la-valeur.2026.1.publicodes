@@ -1,0 +1,99 @@
+# Le partage de la valeur : la prime de partage de la valeur.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+# Previously the rule layer value-sharing of payroll-core:
+# La prime de partage de la valeur : sa part exonérée de cotisations, versée avec le salaire net,
+# avec ou sans CSG, CRDS et impôt, le forfait social et la réduction générale. payroll-core répartit
+# la prime et renseigne ses parts ; la part au-delà de la limite d'exonération est une prime soumise
+# dans le salaire brut.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+  - "Loi n° 2022-1158 du 16 août 2022, article 1er (LEGIARTI000048488870, rédaction de la loi n° 2023-1107 du 29 novembre 2023) : exonération de cotisations dans la limite de 3 000 € par bénéficiaire et par année civile, 6 000 € avec un dispositif d'intéressement ou de participation (V) ; assimilation à l'intéressement pour le forfait social (V) ; exonération de CSG, de CRDS et d'impôt du 1er janvier 2024 au 31 décembre 2026 dans une entreprise de moins de cinquante salariés, pour une rémunération inférieure à trois SMIC (VI bis). Lu sur Légifrance le 4 novembre 2026."
+  - "BOSS, Épargne salariale, chapitre 1, § 40 à § 300 : cotisations exonérées, CSG et CRDS avec l'abattement de 1,75 %, forfait social de 20 % à partir de 250 salariés (§ 60), limite globale de l'année (§ 80 à § 100), prime prise en compte dans la réduction générale et son coefficient à partir du 1er janvier 2025 (§ 170), exonération du 1er janvier 2024 au 31 décembre 2026 (§ 190 à § 300). Lu le 4 novembre 2026, https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/epargne-salariale.html"
+  - "BOSS, Montant net social : les primes de toute nature, y compris celles exonérées comme la prime de partage de la valeur, en font partie. Lu le 4 novembre 2026, https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html"
+  - "Net-entreprises, Comment déclarer la prime de partage de la valeur : types 904 et 905 du bloc S21.G00.52, type 026 pour la part au-delà de la limite, hors du type 002 du bloc S21.G00.51 ; assiette de la CSG (6 000 + 3 000) × 98,25 %, net fiscal 4 800 + 3 000 - 3 000 × 98,25 % × 6,8 %. https://www.net-entreprises.fr/media/documentation/declarer-la-prime-de-partage-de-valeur.pdf"
+---
+paie . partage de la valeur:
+  titre: Partage de la valeur
+paie . partage de la valeur . prime:
+  titre: Prime de partage de la valeur
+  description: Prime que payroll-core répartit selon son régime.
+
+paie . partage de la valeur . prime . non imposable:
+  titre: Part exonérée de cotisations, de CSG, de CRDS et d'impôt
+  description: Renseignée par payroll-core, du 1er janvier 2024 au 31 décembre 2026.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . partage de la valeur . prime . imposable:
+  titre: Part exonérée de cotisations, soumise à la CSG, à la CRDS et à l'impôt
+  description: Renseignée par payroll-core.
+  unité: €/mois
+  valeur: 0 €/mois
+
+paie . partage de la valeur . prime . versement non imposable:
+  titre: Prime de partage de la valeur
+  description: |
+    Exonérée de cotisations, de CSG, de CRDS et d'impôt dans la limite annuelle : versée avec le
+    salaire net.
+  unité: €/mois
+  valeur: (- non imposable)
+
+paie . partage de la valeur . prime . versement imposable:
+  titre: Prime de partage de la valeur
+  description: |
+    Exonérée de cotisations dans la limite annuelle, soumise à la CSG, à la CRDS et à l'impôt :
+    versée avec le salaire net.
+  unité: €/mois
+  valeur: (- imposable)
+
+paie . partage de la valeur . prime . forfait social:
+  titre: Forfait social sur la prime de partage de la valeur
+  description: |
+    Dû à 20 % sur la part soumise à la CSG, comme sur l'intéressement, à partir de 250 salariés.
+  unité: €/mois
+  applicable si: paie . employeur . effectif >= 250
+  produit:
+    - imposable
+    - 20%
+
+paie . partage de la valeur . prime . dans la réduction générale:
+  titre: Prime de partage de la valeur comptée dans la réduction générale
+  description: |
+    La part exonérée de la prime, ou son cumul de l'année quand payroll-core régularise la réduction.
+  unité: €/mois
+  somme:
+    - non imposable
+    - imposable
+
+paie . partage de la valeur . prime . assiette de la réduction générale:
+  titre: Rémunération de la réduction générale, avec la prime de partage de la valeur
+  description: |
+    La prime compte dans la rémunération de la réduction générale et de son coefficient, sans
+    entrer dans l'assiette des cotisations.
+  remplace:
+    références à: paie . assiettes . cotisations
+    dans:
+      - paie . cotisations . réductions . RGDU
+      - paie . cotisations . réductions . RGDU . coefficient
+  unité: €/mois
+  somme:
+    - paie . assiettes . cotisations
+    - dans la réduction générale
+
+paie . partage de la valeur . prime . assiette CSG:
+  titre: Assiette de la CSG avant abattement, avec la prime de partage de la valeur
+  description: |
+    La part soumise à la CSG et à la CRDS s'ajoute à leur assiette, avec l'abattement de 1,75 %.
+  remplace:
+    références à: paie . assiettes . cotisations . sans prévoyance
+    dans: paie . rupture . assiette CSG avant abattement
+  unité: €/mois
+  somme:
+    - paie . assiettes . cotisations . sans prévoyance
+    - imposable

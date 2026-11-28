@@ -1,0 +1,45 @@
+# La racine `paie`, la date d'évaluation et les bornes de l'année.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+---
+paie:
+  icônes: 🤝
+  valeur: oui
+paie . date:
+  valeur: 01/07/2026
+paie . période:
+  valeur: oui
+paie . période . semaines par mois:
+  unité: semaine/mois
+  formule: 52 semaine/an / 12 mois/an
+paie . période . début d'année:
+  variations:
+    - si: date >= 01/2026
+      alors: 01/01/2026
+    - si: date >= 01/2025
+      alors: 01/01/2025
+    - si: date >= 01/2024
+      alors: 01/01/2024
+    - si: date >= 01/2023
+      alors: 01/01/2023
+    - si: date >= 01/2022
+      alors: 01/01/2022
+    - si: date >= 01/2021
+      alors: 01/01/2021
+paie . période . fin d'année:
+  variations:
+    - si: date >= 01/2026
+      alors: 31/12/2026
+    - si: date >= 01/2025
+      alors: 31/12/2025
+    - si: date >= 01/2024
+      alors: 31/12/2024
+    - si: date >= 01/2023
+      alors: 31/12/2023
+    - si: date >= 01/2022
+      alors: 31/12/2022
+    - si: date >= 01/2021
+      alors: 31/12/2021

@@ -70,8 +70,9 @@ for (const file of readdirSync(SOURCE_DIR, { recursive: true, withFileTypes: tru
     throw new Error(`${file}: expected a mapping of publicodes rules`);
   }
   // Two layers never define the same rule: a change of another layer's rule goes through a new
-  // version of that layer.
+  // version of that layer. Each layer owns one subtree of `paie` (layerOf).
   for (const rule of Object.keys(rules)) {
+    if (layerOf(rule) !== name) throw new Error(`${file}: rule "${rule}" belongs to the layer ${layerOf(rule)}`);
     const owner = owners.get(rule);
     if (owner !== undefined && owner !== name) throw new Error(`${file}: rule "${rule}" is already defined by layer ${owner}`);
     owners.set(rule, name);
@@ -136,6 +137,18 @@ ${entries.join("\n")}
 `,
 );
 writeFileSync(LOCK_FILE, `${JSON.stringify(sortKeys(lock), null, 2)}\n`);
+
+/**
+ * The layer of a rule: the child of `paie` it is under, without accents, in lower case and with
+ * dashes (`paie . congés payés . indemnité` is in `conges-payes`); the root, its date and its
+ * period are in `periode`.
+ */
+function layerOf(rule: string): string {
+  const [root, child] = rule.split(" . ");
+  if (root !== "paie") return "";
+  if (child === undefined || child === "date" || child === "période") return "periode";
+  return child.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-");
+}
 
 function compareVersions(a: Version, b: Version): number {
   const [yearA, revisionA] = a.version.split(".").map(Number) as [number, number];

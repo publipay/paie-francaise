@@ -1,0 +1,445 @@
+# Les régimes spécifiques : Alsace-Moselle, déduction forfaitaire spécifique, taux réduits, impatriés, apprentis.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+---
+paie . régimes spécifiques: null
+paie . régimes spécifiques . Alsace-Moselle:
+  titre: Régime Alsace-Moselle
+  description: |
+    Nous considérons qu'un salarié est affilié au régime Alsace-Moselle quand l'établissement dans lequel il travaille est situé dans ces départements.
+
+    Attention : c'est une **simplification** : l'affiliation est plus compliquée que celà, voir les conditions exactes [sur le site du régime](https://regime-local.fr/affiliation/).
+  par défaut: non
+  une de ces conditions:
+    - employeur . établissement . commune . département = 'Bas-Rhin'
+    - employeur . établissement . commune . département = 'Haut-Rhin'
+    - employeur . établissement . commune . département = 'Moselle'
+paie . régimes spécifiques . Alsace-Moselle . ATMP: null
+paie . régimes spécifiques . Alsace-Moselle . ATMP . seuil taux mixte ou individuel:
+  remplace: cotisations . accidents du travail . seuil taux mixte ou individuel
+  valeur: 50 employé
+paie . régimes spécifiques . Alsace-Moselle . ATMP . taux fonctions support:
+  références:
+    Annexe de l'Arrêté du 24 décembre 2021 Relatif à la tarification des risques d'accidents du travail et de maladies professionnelles pour l'année 2022: https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000044616039
+  remplace: cotisations . accidents du travail . taux fonctions support . montant
+  valeur: 0.86%
+paie . régimes spécifiques . impatriés:
+  question: Le salarié bénéficie-t-il du régime des impatriés ?
+  non applicable si: impôt . domiciliation fiscale à l'étranger
+  par défaut: non
+  description: |
+    Si vous êtes salarié ou dirigeant fiscalement assimilé, et si vous avez été appelé par une entreprise étrangère à occuper un emploi dans une entreprise établie en France ayant un lien avec la première ou si vous avez été directement recruté à l’étranger par une entreprise établie en France, vous pouvez bénéficier du régime spécifiques des impatriés.
+
+    Vous devez en outre ne pas avoir été fiscalement domicilié en France les cinq années civiles précédant celle de la prise de fonctions et fixer en France votre domicile fiscal dès votre prise de fonctions.
+
+    Les impatriés sont exonérés de cotisations retraite (régime de base et complémentaire) à condition de justifier d'une contribution minimale versée par ailleurs (par exemple dans une caisse de retraite ou un fond de pension étranger). Ils n’acquièrent aucun droit pendant la durée d’exonération.
+  note: La durée d’application est fixée au maximum jusqu’au 31 décembre de la huitième année civile suivant la prise de fonctions dans l’entreprise d’accueil.
+  rend non applicable:
+    - cotisations . retraite . vieillesse
+    - cotisations . retraite . complémentaire
+  références:
+    impots.gouv.fr: https://www.impots.gouv.fr/portail/particulier/questions/puis-je-beneficier-du-regime-des-impatries
+    bofip: http://bofip.impots.gouv.fr/bofip/5694-PGP
+    Article 155B du Code général des impôts: https://www.legifrance.gouv.fr/affichCodeArticle.do?cidTexte=LEGITEXT000006069577&idArticle=LEGIARTI000006307476&dateTexte=&categorieLien=cid
+paie . régimes spécifiques . DFS:
+  titre: déduction forfaitaire spécifique
+  acronyme: DFS
+  description: |-
+    Pour une liste précise de professions, l'employeur peut pratiquer une déduction forfaitaire spécifique (DFS) pour frais professionnels sur la base de calcul des cotisations sociales. La DFS consiste en un abattement sur l'assiette des cotisations sociales. Elle peut s'appliquer si le salarié supporte effectivement des frais lors de son activité professionnelle.
+    En l’absence de frais effectivement engagés, ou si l’employeur prend en charge ou rembourse la totalité des frais professionnels, il est impossible d’appliquer la DFS.
+  question: Le salarié bénéficie-t-il d'une déduction forfaitaire spécifique ?
+  par défaut: non
+  références:
+    Fiche Urssaf.fr: https://www.urssaf.fr/accueil/employeur/beneficier-exonerations/frais-professionnels.html#ancre-deduction-forfaitaire-specifique
+paie . régimes spécifiques . DFS . assiette minimale:
+  valeur: salaire . assiette de vérification du SMIC
+  contexte:
+    contrat . salaire de base: paramètres . SMIC . horaire * temps de travail . effectif
+paie . régimes spécifiques . DFS . cotisations assiette:
+  valeur: assiettes . cotisations
+  abattement:
+    valeur: taux * assiettes . cotisations
+    plafond: 7600 €/an
+  plancher: assiette minimale
+  remplace:
+    références à: assiettes . cotisations
+    sauf dans: paie . cotisations . CSG CRDS
+paie . régimes spécifiques . DFS . taux:
+  variations:
+    - si:
+        une de ces conditions:
+          - profession = 'journaliste'
+          - profession = 'pilote de ligne ou personnel navigant'
+          - profession = 'voyageur, représentant et placier'
+      alors:
+        variations:
+          - si: date >= 01/2038
+            alors: 0%
+          - si: date >= 01/2037
+            alors: 2%
+          - si: date >= 01/2036
+            alors: 4%
+          - si: date >= 01/2035
+            alors: 6%
+          - si: date >= 01/2034
+            alors: 8%
+          - si: date >= 01/2033
+            alors: 10%
+          - si: date >= 01/2032
+            alors: 12%
+          - si: date >= 01/2031
+            alors: 14%
+          - si: date >= 01/2030
+            alors: 16%
+          - si: date >= 01/2029
+            alors: 18%
+          - si: date >= 01/2028
+            alors: 20%
+          - si: date >= 01/2027
+            alors: 22%
+          - si: date >= 01/2026
+            alors: 24%
+          - si: date >= 01/2025
+            alors: 26%
+          - si: date >= 01/2024
+            alors: 28%
+          - sinon: 30%
+    - si: profession = 'ouvrier du bâtiment'
+      alors:
+        variations:
+          - si: date >= 01/2032
+            alors: 0%
+          - si: date >= 01/2031
+            alors: 1.5%
+          - si: date >= 01/2030
+            alors: 3%
+          - si: date >= 01/2029
+            alors: 4%
+          - si: date >= 01/2028
+            alors: 5%
+          - si: date >= 01/2027
+            alors: 6%
+          - si: date >= 01/2026
+            alors: 7%
+          - si: date >= 01/2025
+            alors: 8%
+          - si: date >= 01/2024
+            alors: 9%
+          - sinon: 10%
+    - si: profession = 'artiste musicien'
+      alors:
+        variations:
+          - si: date >= 01/2032
+            alors: 0%
+          - si: date >= 01/2031
+            alors: 3%
+          - si: date >= 01/2030
+            alors: 6%
+          - si: date >= 01/2029
+            alors: 9%
+          - si: date >= 01/2028
+            alors: 12%
+          - si: date >= 01/2027
+            alors: 14%
+          - si: date >= 01/2026
+            alors: 16%
+          - si: date >= 01/2025
+            alors: 18%
+          - si: date >= 01/2024
+            alors: 19%
+          - sinon: 20%
+    - si: profession = 'artiste dramatique'
+      alors:
+        variations:
+          - si: date >= 01/2032
+            alors: 0%
+          - si: date >= 01/2031
+            alors: 3%
+          - si: date >= 01/2030
+            alors: 6%
+          - si: date >= 01/2029
+            alors: 9%
+          - si: date >= 01/2028
+            alors: 12%
+          - si: date >= 01/2027
+            alors: 15%
+          - si: date >= 01/2026
+            alors: 18%
+          - si: date >= 01/2025
+            alors: 21%
+          - si: date >= 01/2024
+            alors: 23%
+          - sinon: 25%
+    - sinon: 0%
+  par défaut: 10%
+  références:
+    Liste des professions bénéficiaires de la DFS: https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/frais-professionnels.html#titre-annexe--liste-des-professions-be
+    Modalités de réduction progressive du taux d'abattement de DFS: https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/frais-professionnels.html#titre-chapitre-9---deduction-forfaitai-section-3--regles-specifiques-au-a-modalites-de-reduction-progres
+paie . régimes spécifiques . DFS . profession:
+  question: Quelle est la profession du salarié pour l'application de la déduction forfaitaire spécifique ?
+  une possibilité:
+    - journaliste
+    - ouvrier du bâtiment
+    - artiste musicien
+    - artiste dramatique
+    - pilote de ligne ou personnel navigant
+    - voyageur, représentant et placier
+paie . régimes spécifiques . DFS . profession . artiste dramatique:
+  icônes: 🎭
+  description: Concerne les artistes dramatiques, lyriques, cinématographiques ou chorégraphiques.
+paie . régimes spécifiques . DFS . profession . artiste musicien:
+  icônes: 🎼
+  description: Concerne les artistes musiciens, les choristes, les chefs d’orchestre et les régisseurs de théâtre.
+paie . régimes spécifiques . DFS . profession . journaliste:
+  icônes: ✒
+  description: Concerne les journalistes, rédacteurs, photographes, directeurs de journaux, critiques dramatiques et musicaux.
+paie . régimes spécifiques . DFS . profession . journaliste . abattement fiscal:
+  remplace: paie . net . imposable
+  titre: net imposable journaliste
+  références:
+    Rémunération imposable des journalistes: https://bofip.impots.gouv.fr/bofip/1324-PGP.html/identifiant%3DBOI-RSA-CHAMP-20-50-10-30-20200728#Assimilation_partielle_de_l_33
+  formule:
+    valeur: paie . net . imposable
+    abattement:
+      variations:
+        - si: assiettes . brut < 93510 €/an
+          alors: 7650 €/an
+        - sinon: 0 €/an
+    plancher: 0 €/an
+paie . régimes spécifiques . DFS . profession . ouvrier du bâtiment:
+  icônes: 👷‍♂️
+  description: Concerne les ouvriers du bâtiment visés aux paragraphes 1er et 2 de l’article 1er du décret du 17 novembre 1936, à l’exclusion de ceux qui travaillent en usine ou en atelier.
+paie . régimes spécifiques . DFS . profession . pilote de ligne ou personnel navigant:
+  icônes: ✈
+  description: Concerne les pilotes, radios, mécaniciens navigants des compagnies de transports aériens ; pilotes et mécaniciens employés par les maisons de construction d’avions et de moteurs pour l’essai de prototypes ; pilotes moniteurs d’aéro-clubs et des écoles d’aviation civile.
+paie . régimes spécifiques . DFS . profession . voyageur, représentant et placier:
+  icônes: 💼
+  description: Concerne les voyageurs, représentants et placiers de commerce ou d'industrie.
+paie . régimes spécifiques . taux réduits:
+  titre: taux réduits cas particuliers
+  description: |
+    L’emploi de certaines professions donne lieu au paiement des cotisations de
+    Sécurité sociale à taux réduits. Sont notamment concernés :
+    - les artistes du spectacle,
+    - les mannequins,
+    - les journalistes professionnels et les pigistes,
+    - les professions médicales salariées.
+  question: Le salarié bénéficie-t-il de taux de cotisations réduits ?
+  par défaut: non
+  références:
+    Les taux réduits cas particuliers: https://www.urssaf.fr/accueil/employeur/cotisations/liste-cotisations/taux-reduits-cas-particuliers.html
+paie . régimes spécifiques . taux réduits . profession:
+  question: Quelle est la profession du salarié pour l'application de taux de cotisations réduits ?
+  une possibilité:
+    - VRP multicarte
+    - journaliste
+    - profession médicale
+    - artiste du spectacle
+    - mannequin
+paie . régimes spécifiques . taux réduits . profession . VRP multicarte:
+  icônes: 💼
+  description: |
+    Concerne les voyageurs, représentants et placiers (VRP) à cartes multiples.
+  références:
+    Taux de cotisations - VRP multicarte: https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/taux-cotisations-VRP-multicarte.html
+paie . régimes spécifiques . taux réduits . profession . journaliste:
+  icônes: ✒️
+  description: |
+    Concerne les salariés pigistes et journalistes et assimilés pour les employeurs suivants :
+    - journaux d’information
+    - agences de presse
+    - entreprises de radiodiffusion et de télévision
+  références:
+    Taux réduits pour les journalistes: https://www.urssaf.fr/accueil/employeur/cotisations/liste-cotisations/taux-reduits-cas-particuliers.html#ancre-journalistes
+paie . régimes spécifiques . taux réduits . profession . profession médicale:
+  icônes: 🩺
+  description: |
+    Concerne les membres des professions médicales et les médecins salariés qui exercent
+    leur activité à **temps partiel régulièrement et simultanément** pour
+    plusieurs employeurs relevant du régime général.
+  références:
+    Taux réduits pour les professions médicales: https://www.urssaf.fr/accueil/employeur/cotisations/liste-cotisations/taux-reduits-cas-particuliers.html#ancre-professions-medicales
+paie . régimes spécifiques . taux réduits . profession . artiste du spectacle:
+  icônes: 🎭
+  description: |
+    Concerne uniquement les artistes des employeurs du spectacle vivant.
+    Les techniciens ne sont pas concernés.
+  références:
+    Taux réduits pour les artistes du spectacle: https://www.urssaf.fr/accueil/employeur/cotisations/liste-cotisations/taux-reduits-cas-particuliers.html#ancre-artistes-du-spectacle
+paie . régimes spécifiques . taux réduits . profession . mannequin:
+  icônes: ✨
+  description: |
+    Concerne tout mannequin percevant une rémunération.
+    mon-entreprise ne gère pas les cotisations sur les royalties.
+  références:
+    Taux réduits pour les mannequins: https://www.urssaf.fr/accueil/employeur/cotisations/liste-cotisations/taux-reduits-cas-particuliers.html#ancre-mannequins
+paie . régimes spécifiques . taux réduits . réduction de taux:
+  applicable si:
+    est défini: profession
+  variations:
+    - si:
+        une de ces conditions:
+          - profession = 'artiste du spectacle'
+          - profession = 'mannequin'
+          - profession = 'profession médicale'
+      alors: 70%
+    - si: profession = 'journaliste'
+      alors: 80%
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations vieillesse employeur plafonnée taux:
+  remplace: cotisations . retraite . vieillesse . part employeur . plafonnée . taux
+  valeur:
+    variations:
+      - si: profession = 'VRP multicarte'
+        alors: 6.9%
+      - sinon: cotisations . retraite . vieillesse . part employeur . plafonnée . taux * réduction de taux
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations vieillesse salarié plafonnée taux:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+      - profession = 'journaliste'
+      - profession = 'profession médicale'
+  remplace: cotisations . retraite . vieillesse . part salarié . plafonnée . taux
+  valeur: cotisations . retraite . vieillesse . part salarié . plafonnée . taux * réduction de taux
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations vieillesse employeur déplafonnée taux:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+      - profession = 'journaliste'
+  remplace: cotisations . retraite . vieillesse . part employeur . déplafonnée . taux
+  valeur: cotisations . retraite . vieillesse . part employeur . déplafonnée . taux * réduction de taux
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations ATMP taux:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+      - profession = 'journaliste'
+      - profession = 'VRP multicarte'
+  remplace: cotisations . accidents du travail . taux
+  variations:
+    - si: profession = 'VRP multicarte'
+      alors: 0.96%
+    - sinon:
+        valeur: cotisations . accidents du travail . taux * réduction de taux
+        arrondi: 2 décimale
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations ATMP taux minimum:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+      - profession = 'journaliste'
+  remplace: cotisations . accidents du travail . taux minimum
+  valeur: cotisations . accidents du travail . taux minimum * réduction de taux
+  arrondi: 2 décimale
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations allocations familiales taux:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+      - profession = 'journaliste'
+  remplace: cotisations . famille . allocations familiales . taux
+  valeur: cotisations . famille . allocations familiales . taux * réduction de taux
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations versement mobilité:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+      - profession = 'journaliste'
+  remplace: cotisations . autres employeur . versement mobilité
+  valeur: cotisations . autres employeur . versement mobilité * réduction de taux
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations vieillesse salarié déplafonnée taux:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+  remplace: cotisations . retraite . vieillesse . part salarié . déplafonnée . taux
+  valeur: cotisations . retraite . vieillesse . part salarié . déplafonnée . taux * réduction de taux
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations maladie salarié taux:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+  remplace: cotisations . santé . maladie . part salarié . taux
+  valeur: cotisations . santé . maladie . part salarié . taux * réduction de taux
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations maladie employeur taux:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+  remplace: cotisations . santé . maladie . part employeur . taux
+  valeur: cotisations . santé . maladie . part employeur . taux * réduction de taux
+paie . régimes spécifiques . taux réduits . réduction de taux . cotisations FNAL taux:
+  applicable si:
+    une de ces conditions:
+      - profession = 'artiste du spectacle'
+      - profession = 'mannequin'
+  remplace: cotisations . autres employeur . FNAL . taux
+  valeur: cotisations . autres employeur . FNAL . taux * réduction de taux
+paie . régimes spécifiques . taxe sur les salaires:
+  applicable si: non
+  unité: €/an
+  description: La taxe sur les salaires en France est un impôt progressif créé en 1948 que certains employeurs doivent acquitter sur les salaires qu'ils distribuent.
+  barème:
+    assiette:
+      valeur: assiette
+      abattement: paie . net . imposable . exonération prime d'impatriation
+    tranches:
+      - taux: 4.25%
+        plafond:
+          variations:
+            - si: date >= 01/2025
+              alors: 9147 €/an
+            - si: date >= 01/2024
+              alors: 8985 €/an
+            - si: date >= 01/2023
+              alors: 8573 €/an
+            - sinon: 8004 €/an
+      - taux: 8.5%
+        plafond:
+          variations:
+            - si: date >= 01/2025
+              alors: 18258 €/an
+            - si: date >= 01/2024
+              alors: 17936 €/an
+            - si: date >= 01/2023
+              alors: 17114 €/an
+            - sinon: 15981 €/an
+      - taux: 13.6%
+  note: Nous n'implémentons pas les taux spécifiques pour l'Outre-mer, ni la décôte
+  références:
+    Taxe sur les salaires: https://www.service-public.fr/professionnels-entreprises/vosdroits/F22576
+    Exonérations spécifiques à la taxe sur les salaires: http://bofip.impots.gouv.fr/bofip/6691-PGP.html
+paie . régimes spécifiques . taxe sur les salaires . assiette:
+  valeur: cotisations . CSG CRDS . assiette de base
+paie . régimes spécifiques . apprentissage:
+  applicable si: contrat . apprentissage
+paie . régimes spécifiques . apprentissage . handicap:
+  question: L’apprenti/apprentie est-il/elle en situation de handicap ?
+  par défaut: non
+paie . régimes spécifiques . apprentissage . participation employeur:
+  description: |
+    Pour les contrats d’apprentissage préparant à un diplôme ou un titre
+    professionnel au moins égal à Bac +3 (niveaux 6 et 7 du cadre national des
+    certifications professionnelles), l’entreprise participe au financement de la
+    formation en versant une somme forfaitaire de **750 € par contrat**, quelle que
+    soit sa durée.
+
+    Si le contrat est rompu au cours des **45 premiers jours de formation pratique**
+    (période pendant laquelle le contrat peut être librement rompu par
+    l’apprenti/apprentie ou l’employeur), l’entreprise est redevable de **50 %** du
+    financement dû par l’OPCO pour la période effectuée, dans la limite de 750 €.
+
+    Lorsqu’une entreprise accueille un ou une apprentie dont le contrat
+    initial a été rompu, cette nouvelle entreprise ne verse qu’une participation
+    réduite, de **200 €**.
+  applicable si:
+    toutes ces conditions:
+      - contrat . apprentissage . diplôme = 'niveau 6 ou 7'
+      - contrat . date d'embauche >= 01/07/2025
+  valeur: 750 €/an
+  références:
+    Quand l’entreprise doit-elle verser une participation forfaitaire pour un contrat d’apprentissage ?: https://entreprendre.service-public.gouv.fr/vosdroits/F39190

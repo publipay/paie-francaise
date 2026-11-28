@@ -1,0 +1,916 @@
+# Le prélèvement à la source : méthode de calcul, taux, revenu imposable, montant.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+---
+paie . impôt:
+  experimental: oui
+  icônes: 🏛️
+  description: Cet ensemble de formules est un modèle simplifié de l’impôt sur le revenu.
+  titre: impôt sur le revenu
+paie . impôt . domiciliation fiscale à l'étranger:
+  titre: Résidence fiscale hors de France
+  description: |
+    Si la résidence fiscale est située hors de France, les revenus d’activité ne sont pas soumis à la CSG-CRDS.
+
+    Une cotisation maladie majorée sera en revanche applicable.
+  question: La résidence fiscale du salarié est-elle située hors de France ?
+  rend non applicable:
+    - paie . cotisations . CSG CRDS
+  par défaut: non
+  références:
+    urssaf.fr: https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-csg-crds/qui-en-est-redevable.html
+paie . impôt . montant:
+  titre: Impôt sur le revenu
+  somme:
+    - produit:
+        - revenu imposable
+        - taux d'imposition
+  arrondi: oui
+  unité: €/an
+paie . impôt . taux d'imposition:
+  formule:
+    variations:
+      - si: méthode de calcul . taux neutre
+        alors: taux neutre d'impôt sur le revenu
+      - si: méthode de calcul . taux personnalisé
+        alors: taux personnalisé
+paie . impôt . méthode de calcul:
+  titre: Méthode de calcul de l’impôt sur le revenu
+  description: |
+    Nous avons implémenté trois façon de calculer l’impôt sur le revenu :
+    - *Le taux personnalisé* : indiqué sur votre avis d’imposition
+    - *Le taux neutre* : pour un célibataire sans enfant
+    - *Le barème standard * : la formule "officielle" utilisée par l’administration
+    fiscale pour obtenir le taux d’imposition
+
+    En remplissant votre taux personnalisé, vous serez au plus proche de votre
+    situation réelle. Le taux neutre peut être intéressant dans le cas où vous
+    n’avez pas transmis votre taux personnalisé à l’employeur et que vous souhaitez
+    comparer les résultats du simulateur à votre fiche de paie. Le barème standard
+    vous donne un résultat plus précis que le taux neutre pour un célibataire sans
+    enfant.
+  question: Comment souhaitez-vous calculer l’impôt sur le revenu ?
+  par défaut: par défaut
+  une possibilité:
+    - taux neutre
+    - taux personnalisé
+  références:
+    Différence taux neutre / personnalisé: https://www.impots.gouv.fr/particulier/questions/comment-gerer-mon-prelevement-la-source
+    Calcul du taux d’imposition: https://www.economie.gouv.fr/files/files/ESPACE-EVENEMENTIEL/PAS/Fiche_de_calcul_taux_simplifiee.pdf
+paie . impôt . méthode de calcul . par défaut:
+  valeur: "'taux neutre'"
+paie . impôt . méthode de calcul . taux neutre:
+  titre: avec le taux neutre
+  description: Si vous ne connaissez pas votre taux personnalisé, ou si vous voulez connaître votre impôt à la source dans le cas où vous avez choisi de ne pas communiquer à votre taux à l’employeur, le calcul au taux neutre correspond à une imposition pour un célibataire sans enfant et sans autres revenus / charges.
+  valeur: paie . impôt . méthode de calcul = 'taux neutre'
+paie . impôt . méthode de calcul . taux personnalisé:
+  titre: avec un taux personnalisé
+  description: Vous pouvez utiliser directement le taux personnalisé communiqué par l’administration fiscale pour calculer votre impôt. Pour le connaître, vous pouvez-vous rendre sur votre [espace fiscal personnel](https://impots.gouv.fr).
+  valeur: paie . impôt . méthode de calcul = 'taux personnalisé'
+paie . impôt . revenu imposable:
+  description: |
+    C’est le revenu à prendre en compte pour calculer l’impôt avec un taux moyen
+    d’imposition (neutre ou personnalisé).
+  valeur: net . imposable
+  abattement: abattement contrat court
+paie . impôt . revenu imposable . abattement contrat court:
+  description: Lorsque la durée d’un contrat de travail est inférieure à 2 mois, il est possible d’appliquer un abattement pour diminuer le montant du prélèvement à la source.
+  applicable si:
+    toutes ces conditions:
+      - méthode de calcul . taux neutre
+      - paie . contrat . CDD . durée <= 2 mois
+  formule:
+    valeur: 50% * paramètres . SMIC . net imposable * 1 mois/an
+    arrondi: oui
+  note: Cet abattement s’applique aussi pour les conventions de stage ou les contrats de mission (intérim) de moins de 2 mois.
+  références:
+    Bofip - dispositions spécifiques aux contrats courts: https://bofip.impots.gouv.fr/bofip/11252-PGP.html?identifiant=BOI-IR-PAS-20-20-30-10-20180515
+paie . impôt . taux neutre d'impôt sur le revenu:
+  description: |
+    C’est le barème à appliquer sur le salaire mensuel imposable pour obtenir l’impôt à payer mensuellement pour les salariés qui ne veulent pas révéler à leur entreprise leur taux d’imposition (ce taux peut révéler par exemple des revenus du patrimoine importants).
+  note: Attention, l’abattement de 10% est inclus implicitement dans ce barème. L’assiette est donc bien le salaire imposable, et non le salaire imposable abattu.
+  variations:
+    - si: date >= 01/01/2026
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - plafond: 1635 €/mois
+              montant: 0%
+            - plafond: 1698 €/mois
+              montant: 0.5 %
+            - plafond: 1807 €/mois
+              montant: 1.3 %
+            - plafond: 1928 €/mois
+              montant: 2.1 %
+            - plafond: 2060 €/mois
+              montant: 2.9 %
+            - plafond: 2170 €/mois
+              montant: 3.5 %
+            - plafond: 2315 €/mois
+              montant: 4.1 %
+            - plafond: 2738 €/mois
+              montant: 5.3 %
+            - plafond: 3135 €/mois
+              montant: 7.5 %
+            - plafond: 3571 €/mois
+              montant: 9.9 %
+            - plafond: 4019 €/mois
+              montant: 11.9 %
+            - plafond: 4690 €/mois
+              montant: 13.8 %
+            - plafond: 5624 €/mois
+              montant: 15.8 %
+            - plafond: 7037 €/mois
+              montant: 17.9 %
+            - plafond: 8789 €/mois
+              montant: 20%
+            - plafond: 12200 €/mois
+              montant: 24%
+            - plafond: 16523 €/mois
+              montant: 28 %
+            - plafond: 25937 €/mois
+              montant: 33 %
+            - plafond: 55558 €/mois
+              montant: 38 %
+            - montant: 43 %
+    - si: date >= 01/05/2025
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - plafond: 1620 €/mois
+              montant: 0%
+            - plafond: 1683 €/mois
+              montant: 0.5 %
+            - plafond: 1791 €/mois
+              montant: 1.3 %
+            - plafond: 1911 €/mois
+              montant: 2.1 %
+            - plafond: 2042 €/mois
+              montant: 2.9 %
+            - plafond: 2151 €/mois
+              montant: 3.5 %
+            - plafond: 2294 €/mois
+              montant: 4.1 %
+            - plafond: 2714 €/mois
+              montant: 5.3 %
+            - plafond: 3107 €/mois
+              montant: 7.5 %
+            - plafond: 3539 €/mois
+              montant: 9.9 %
+            - plafond: 3983 €/mois
+              montant: 11.9 %
+            - plafond: 4648 €/mois
+              montant: 13.8 %
+            - plafond: 5574 €/mois
+              montant: 15.8 %
+            - plafond: 6974 €/mois
+              montant: 17.9 %
+            - plafond: 8711 €/mois
+              montant: 20%
+            - plafond: 12091 €/mois
+              montant: 24%
+            - plafond: 16376 €/mois
+              montant: 28 %
+            - plafond: 25706 €/mois
+              montant: 33 %
+            - plafond: 55062 €/mois
+              montant: 38 %
+            - montant: 43 %
+    - si: date >= 01/01/2024
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - plafond: 1591 €/mois
+              montant: 0%
+            - plafond: 1653 €/mois
+              montant: 0.5 %
+            - plafond: 1759 €/mois
+              montant: 1.3 %
+            - plafond: 1877 €/mois
+              montant: 2.1 %
+            - plafond: 2006 €/mois
+              montant: 2.9 %
+            - plafond: 2113 €/mois
+              montant: 3.5 %
+            - plafond: 2253 €/mois
+              montant: 4.1 %
+            - plafond: 2666 €/mois
+              montant: 5.3 %
+            - plafond: 3052 €/mois
+              montant: 7.5 %
+            - plafond: 3476 €/mois
+              montant: 9.9 %
+            - plafond: 3913 €/mois
+              montant: 11.9 %
+            - plafond: 4566 €/mois
+              montant: 13.8 %
+            - plafond: 5475 €/mois
+              montant: 15.8 %
+            - plafond: 6851 €/mois
+              montant: 17.9 %
+            - plafond: 8557 €/mois
+              montant: 20%
+            - plafond: 11877 €/mois
+              montant: 24%
+            - plafond: 16086 €/mois
+              montant: 28 %
+            - plafond: 25251 €/mois
+              montant: 33 %
+            - plafond: 54088 €/mois
+              montant: 38 %
+            - montant: 43 %
+    - si: date >= 01/01/2023
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - plafond: 1518 €/mois
+              montant: 0%
+            - plafond: 1577 €/mois
+              montant: 0.5 %
+            - plafond: 1678 €/mois
+              montant: 1.3 %
+            - plafond: 1791 €/mois
+              montant: 2.1 %
+            - plafond: 1914 €/mois
+              montant: 2.9 %
+            - plafond: 2016 €/mois
+              montant: 3.5 %
+            - plafond: 2150 €/mois
+              montant: 4.1 %
+            - plafond: 2544 €/mois
+              montant: 5.3 %
+            - plafond: 2912 €/mois
+              montant: 7.5 %
+            - plafond: 3317 €/mois
+              montant: 9.9 %
+            - plafond: 3734 €/mois
+              montant: 11.9 %
+            - plafond: 4357 €/mois
+              montant: 13.8 %
+            - plafond: 5224 €/mois
+              montant: 15.8 %
+            - plafond: 6537 €/mois
+              montant: 17.9 %
+            - plafond: 8165 €/mois
+              montant: 20%
+            - plafond: 11333 €/mois
+              montant: 24%
+            - plafond: 15349 €/mois
+              montant: 28 %
+            - plafond: 24094 €/mois
+              montant: 33 %
+            - plafond: 51611 €/mois
+              montant: 38 %
+            - montant: 43 %
+    - si: date >= 01/01/2022
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1440 €/mois
+            - montant: 0.5%
+              plafond: 1496 €/mois
+            - montant: 1.3%
+              plafond: 1592 €/mois
+            - montant: 2.1%
+              plafond: 1699 €/mois
+            - montant: 2.9%
+              plafond: 1816 €/mois
+            - montant: 3.5%
+              plafond: 1913 €/mois
+            - montant: 4.1%
+              plafond: 2040 €/mois
+            - montant: 5.3%
+              plafond: 2414 €/mois
+            - montant: 7.5%
+              plafond: 2763 €/mois
+            - montant: 9.9%
+              plafond: 3147 €/mois
+            - montant: 11.9%
+              plafond: 3543 €/mois
+            - montant: 13.8%
+              plafond: 4134 €/mois
+            - montant: 15.8%
+              plafond: 4956 €/mois
+            - montant: 17.9%
+              plafond: 6202 €/mois
+            - montant: 20%
+              plafond: 7747 €/mois
+            - montant: 24%
+              plafond: 10752 €/mois
+            - montant: 28%
+              plafond: 14563 €/mois
+            - montant: 33%
+              plafond: 22860 €/mois
+            - montant: 38%
+              plafond: 48967 €/mois
+            - montant: 43%
+    - sinon:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1420 €/mois
+            - montant: 0.5%
+              plafond: 1475 €/mois
+            - montant: 1.3%
+              plafond: 1570 €/mois
+            - montant: 2.1%
+              plafond: 1676 €/mois
+            - montant: 2.9%
+              plafond: 1791 €/mois
+            - montant: 3.5%
+              plafond: 1887 €/mois
+            - montant: 4.1%
+              plafond: 2012 €/mois
+            - montant: 5.3%
+              plafond: 2381 €/mois
+            - montant: 7.5%
+              plafond: 2725 €/mois
+            - montant: 9.9%
+              plafond: 3104 €/mois
+            - montant: 11.9%
+              plafond: 3494 €/mois
+            - montant: 13.8%
+              plafond: 4077 €/mois
+            - montant: 15.8%
+              plafond: 4888 €/mois
+            - montant: 17.9%
+              plafond: 6116 €/mois
+            - montant: 20%
+              plafond: 7640 €/mois
+            - montant: 24%
+              plafond: 10604 €/mois
+            - montant: 28%
+              plafond: 14362 €/mois
+            - montant: 33%
+              plafond: 22545 €/mois
+            - montant: 38%
+              plafond: 48292 €/mois
+            - montant: 43%
+  références:
+    BOFIP: https://bofip.impots.gouv.fr/bofip/11255-PGP.html
+    Article 204 H du code des impôts: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000042907548/
+    Qu’est-ce que le taux neutre ?: https://www.economie.gouv.fr/particuliers/modifier-gerer-taux-prelevement-source#qu-est-ce-que-le-taux-non-person_5
+paie . impôt . taux neutre d'impôt sur le revenu . barème Guadeloupe Réunion Martinique:
+  icônes: 🇬🇵 🇷🇪 🇲🇶
+  applicable si: employeur . établissement . commune . département . outre-mer . Guadeloupe Réunion Martinique
+  références:
+    Article 204 H du code des impôts: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000042907548/
+  remplace: taux neutre d'impôt sur le revenu
+  variations:
+    - si: date >= 01/01/2026
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1875 €/mois
+            - montant: 0.5%
+              plafond: 1989 €/mois
+            - montant: 1.3%
+              plafond: 2191 €/mois
+            - montant: 2.1%
+              plafond: 2392 €/mois
+            - montant: 2.9%
+              plafond: 2642 €/mois
+            - montant: 3.5%
+              plafond: 2786 €/mois
+            - montant: 4.1%
+              plafond: 2881 €/mois
+            - montant: 5.3%
+              plafond: 3170 €/mois
+            - montant: 7.5%
+              plafond: 3920 €/mois
+            - montant: 9.9%
+              plafond: 5016 €/mois
+            - montant: 11.9%
+              plafond: 5697 €/mois
+            - montant: 13.8%
+              plafond: 6599 €/mois
+            - montant: 15.8%
+              plafond: 7907 €/mois
+            - montant: 17.9%
+              plafond: 8789 €/mois
+            - montant: 20%
+              plafond: 9989 €/mois
+            - montant: 24%
+              plafond: 13738 €/mois
+            - montant: 28%
+              plafond: 18253 €/mois
+            - montant: 33%
+              plafond: 27858 €/mois
+            - montant: 38%
+              plafond: 60893 €/mois
+            - montant: 43%
+    - si: date >= 01/05/2025
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1858 €/mois
+            - montant: 0.5%
+              plafond: 1971 €/mois
+            - montant: 1.3%
+              plafond: 2171 €/mois
+            - montant: 2.1%
+              plafond: 2371 €/mois
+            - montant: 2.9%
+              plafond: 2618 €/mois
+            - montant: 3.5%
+              plafond: 2761 €/mois
+            - montant: 4.1%
+              plafond: 2855 €/mois
+            - montant: 5.3%
+              plafond: 3142 €/mois
+            - montant: 7.5%
+              plafond: 3885 €/mois
+            - montant: 9.9%
+              plafond: 4971 €/mois
+            - montant: 11.9%
+              plafond: 5646 €/mois
+            - montant: 13.8%
+              plafond: 6540 €/mois
+            - montant: 15.8%
+              plafond: 7836 €/mois
+            - montant: 17.9%
+              plafond: 8711 €/mois
+            - montant: 20%
+              plafond: 9900 €/mois
+            - montant: 24%
+              plafond: 13615 €/mois
+            - montant: 28%
+              plafond: 18090 €/mois
+            - montant: 33%
+              plafond: 27610 €/mois
+            - montant: 38%
+              plafond: 60350 €/mois
+            - montant: 43%
+    - si: date >= 01/01/2024
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1825 €/mois
+            - montant: 0.5%
+              plafond: 1936 €/mois
+            - montant: 1.3%
+              plafond: 2133 €/mois
+            - montant: 2.1%
+              plafond: 2329 €/mois
+            - montant: 2.9%
+              plafond: 2572 €/mois
+            - montant: 3.5%
+              plafond: 2712 €/mois
+            - montant: 4.1%
+              plafond: 2805 €/mois
+            - montant: 5.3%
+              plafond: 3086 €/mois
+            - montant: 7.5%
+              plafond: 3816 €/mois
+            - montant: 9.9%
+              plafond: 4883 €/mois
+            - montant: 11.9%
+              plafond: 5546 €/mois
+            - montant: 13.8%
+              plafond: 6424 €/mois
+            - montant: 15.8%
+              plafond: 7679 €/mois
+            - montant: 17.9%
+              plafond: 8557 €/mois
+            - montant: 20%
+              plafond: 9725 €/mois
+            - montant: 24%
+              plafond: 13374 €/mois
+            - montant: 28%
+              plafond: 17770 €/mois
+            - montant: 33%
+              plafond: 27122 €/mois
+            - montant: 38%
+              plafond: 59283 €/mois
+            - montant: 43%
+    - si: date >= 01/01/2023
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1741 €/mois
+            - montant: 0.5%
+              plafond: 1847 €/mois
+            - montant: 1.3%
+              plafond: 2035 €/mois
+            - montant: 2.1%
+              plafond: 2222 €/mois
+            - montant: 2.9%
+              plafond: 2454 €/mois
+            - montant: 3.5%
+              plafond: 2588 €/mois
+            - montant: 4.1%
+              plafond: 2677 €/mois
+            - montant: 5.3%
+              plafond: 2945 €/mois
+            - montant: 7.5%
+              plafond: 3641 €/mois
+            - montant: 9.9%
+              plafond: 4659 €/mois
+            - montant: 11.9%
+              plafond: 5292 €/mois
+            - montant: 13.8%
+              plafond: 6130 €/mois
+            - montant: 15.8%
+              plafond: 7344 €/mois
+            - montant: 17.9%
+              plafond: 8165 €/mois
+            - montant: 20%
+              plafond: 9280 €/mois
+            - montant: 24%
+              plafond: 12761 €/mois
+            - montant: 28%
+              plafond: 16956 €/mois
+            - montant: 33%
+              plafond: 25880 €/mois
+            - montant: 38%
+              plafond: 56568 €/mois
+            - montant: 43%
+    - si: date >= 01/01/2022
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1652 €/mois
+            - montant: 0.5%
+              plafond: 1752 €/mois
+            - montant: 1.3%
+              plafond: 1931 €/mois
+            - montant: 2.1%
+              plafond: 2108 €/mois
+            - montant: 2.9%
+              plafond: 2328 €/mois
+            - montant: 3.5%
+              plafond: 2455 €/mois
+            - montant: 4.1%
+              plafond: 2540 €/mois
+            - montant: 5.3%
+              plafond: 2794 €/mois
+            - montant: 7.5%
+              plafond: 3454 €/mois
+            - montant: 9.9%
+              plafond: 4420 €/mois
+            - montant: 11.9%
+              plafond: 5021 €/mois
+            - montant: 13.8%
+              plafond: 5816 €/mois
+            - montant: 15.8%
+              plafond: 6968 €/mois
+            - montant: 17.9%
+              plafond: 7747 €/mois
+            - montant: 20%
+              plafond: 8805 €/mois
+            - montant: 24%
+              plafond: 12107 €/mois
+            - montant: 28%
+              plafond: 16087 €/mois
+            - montant: 33%
+              plafond: 24554 €/mois
+            - montant: 38%
+              plafond: 53670 €/mois
+            - montant: 43%
+    - sinon:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1626 €/mois
+            - montant: 0.5%
+              plafond: 1724 €/mois
+            - montant: 1.3%
+              plafond: 1900 €/mois
+            - montant: 2.1%
+              plafond: 2075 €/mois
+            - montant: 2.9%
+              plafond: 2292 €/mois
+            - montant: 3.5%
+              plafond: 2417 €/mois
+            - montant: 4.1%
+              plafond: 2500 €/mois
+            - montant: 5.3%
+              plafond: 2750 €/mois
+            - montant: 7.5%
+              plafond: 3400 €/mois
+            - montant: 9.9%
+              plafond: 4350 €/mois
+            - montant: 11.9%
+              plafond: 4942 €/mois
+            - montant: 13.8%
+              plafond: 5725 €/mois
+            - montant: 15.8%
+              plafond: 6858 €/mois
+            - montant: 17.9%
+              plafond: 7625 €/mois
+            - montant: 20%
+              plafond: 8667 €/mois
+            - montant: 24%
+              plafond: 11917 €/mois
+            - montant: 28%
+              plafond: 15833 €/mois
+            - montant: 33%
+              plafond: 24167 €/mois
+            - montant: 38%
+              plafond: 52825 €/mois
+            - montant: 43%
+paie . impôt . taux neutre d'impôt sur le revenu . barème Guyane Mayotte:
+  icônes: 🇬🇫 🇾🇹
+  applicable si:
+    par défaut: non
+    une de ces conditions:
+      - employeur . établissement . commune . département = 'Guyane'
+      - employeur . établissement . commune . département = 'Mayotte'
+  remplace: taux neutre d'impôt sur le revenu
+  références:
+    Article 204 H du code des impôts: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000042907548/
+  variations:
+    - si: date >= 01/01/2026
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 2008 €/mois
+            - montant: 0.5%
+              plafond: 2170 €/mois
+            - montant: 1.3%
+              plafond: 2420 €/mois
+            - montant: 2.1%
+              plafond: 2728 €/mois
+            - montant: 2.9%
+              plafond: 2833 €/mois
+            - montant: 3.5%
+              plafond: 2930 €/mois
+            - montant: 4.1%
+              plafond: 3026 €/mois
+            - montant: 5.3%
+              plafond: 3362 €/mois
+            - montant: 7.5%
+              plafond: 4639 €/mois
+            - montant: 9.9%
+              plafond: 6005 €/mois
+            - montant: 11.9%
+              plafond: 6772 €/mois
+            - montant: 13.8%
+              plafond: 7858 €/mois
+            - montant: 15.8%
+              plafond: 8644 €/mois
+            - montant: 17.9%
+              plafond: 9577 €/mois
+            - montant: 20%
+              plafond: 11115 €/mois
+            - montant: 24%
+              plafond: 14953 €/mois
+            - montant: 28%
+              plafond: 19020 €/mois
+            - montant: 33%
+              plafond: 30482 €/mois
+            - montant: 38%
+              plafond: 64341 €/mois
+            - montant: 43%
+    - si: date >= 01/05/2025
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1990 €/mois
+            - montant: 0.5%
+              plafond: 2151 €/mois
+            - montant: 1.3%
+              plafond: 2393 €/mois
+            - montant: 2.1%
+              plafond: 2704 €/mois
+            - montant: 2.9%
+              plafond: 2808 €/mois
+            - montant: 3.5%
+              plafond: 2904 €/mois
+            - montant: 4.1%
+              plafond: 2999 €/mois
+            - montant: 5.3%
+              plafond: 3332 €/mois
+            - montant: 7.5%
+              plafond: 4598 €/mois
+            - montant: 9.9%
+              plafond: 5951 €/mois
+            - montant: 11.9%
+              plafond: 6712 €/mois
+            - montant: 13.8%
+              plafond: 7788 €/mois
+            - montant: 15.8%
+              plafond: 8567 €/mois
+            - montant: 17.9%
+              plafond: 9492 €/mois
+            - montant: 20%
+              plafond: 11016 €/mois
+            - montant: 24%
+              plafond: 14820 €/mois
+            - montant: 28%
+              plafond: 18850 €/mois
+            - montant: 33%
+              plafond: 30210 €/mois
+            - montant: 38%
+              plafond: 63767 €/mois
+            - montant: 43%
+    - si: date >= 01/01/2024
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1955 €/mois
+            - montant: 0.5%
+              plafond: 2113 €/mois
+            - montant: 1.3%
+              plafond: 2356 €/mois
+            - montant: 2.1%
+              plafond: 2656 €/mois
+            - montant: 2.9%
+              plafond: 2758 €/mois
+            - montant: 3.5%
+              plafond: 2853 €/mois
+            - montant: 4.1%
+              plafond: 2946 €/mois
+            - montant: 5.3%
+              plafond: 3273 €/mois
+            - montant: 7.5%
+              plafond: 4517 €/mois
+            - montant: 9.9%
+              plafond: 5846 €/mois
+            - montant: 11.9%
+              plafond: 6593 €/mois
+            - montant: 13.8%
+              plafond: 7650 €/mois
+            - montant: 15.8%
+              plafond: 8416 €/mois
+            - montant: 17.9%
+              plafond: 9324 €/mois
+            - montant: 20%
+              plafond: 10821 €/mois
+            - montant: 24%
+              plafond: 14558 €/mois
+            - montant: 28%
+              plafond: 18517 €/mois
+            - montant: 33%
+              plafond: 29676 €/mois
+            - montant: 38%
+              plafond: 62639 €/mois
+            - montant: 43%
+    - si: date >= 01/01/2023
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1865 €/mois
+            - montant: 0.5%
+              plafond: 2016 €/mois
+            - montant: 1.3%
+              plafond: 2248 €/mois
+            - montant: 2.1%
+              plafond: 2534 €/mois
+            - montant: 2.9%
+              plafond: 2632 €/mois
+            - montant: 3.5%
+              plafond: 2722 €/mois
+            - montant: 4.1%
+              plafond: 2811 €/mois
+            - montant: 5.3%
+              plafond: 3123 €/mois
+            - montant: 7.5%
+              plafond: 4310 €/mois
+            - montant: 9.9%
+              plafond: 5578 €/mois
+            - montant: 11.9%
+              plafond: 6291 €/mois
+            - montant: 13.8%
+              plafond: 7300 €/mois
+            - montant: 15.8%
+              plafond: 8031 €/mois
+            - montant: 17.9%
+              plafond: 8897 €/mois
+            - montant: 20%
+              plafond: 10325 €/mois
+            - montant: 24%
+              plafond: 13891 €/mois
+            - montant: 28%
+              plafond: 17669 €/mois
+            - montant: 33%
+              plafond: 28317 €/mois
+            - montant: 38%
+              plafond: 59770 €/mois
+            - montant: 43%
+    - si: date >= 01/01/2022
+      alors:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1769 €/mois
+            - montant: 0.5%
+              plafond: 1913 €/mois
+            - montant: 1.3%
+              plafond: 2133 €/mois
+            - montant: 2.1%
+              plafond: 2404 €/mois
+            - montant: 2.9%
+              plafond: 2497 €/mois
+            - montant: 3.5%
+              plafond: 2583 €/mois
+            - montant: 4.1%
+              plafond: 2667 €/mois
+            - montant: 5.3%
+              plafond: 2963 €/mois
+            - montant: 7.5%
+              plafond: 4089 €/mois
+            - montant: 9.9%
+              plafond: 5292 €/mois
+            - montant: 11.9%
+              plafond: 5969 €/mois
+            - montant: 13.8%
+              plafond: 6926 €/mois
+            - montant: 15.8%
+              plafond: 7620 €/mois
+            - montant: 17.9%
+              plafond: 8441 €/mois
+            - montant: 20%
+              plafond: 9796 €/mois
+            - montant: 24%
+              plafond: 13179 €/mois
+            - montant: 28%
+              plafond: 16764 €/mois
+            - montant: 33%
+              plafond: 26866 €/mois
+            - montant: 38%
+              plafond: 56708 €/mois
+            - montant: 43%
+    - sinon:
+        grille:
+          assiette: revenu imposable
+          tranches:
+            - montant: 0%
+              plafond: 1741 €/mois
+            - montant: 0.5%
+              plafond: 1883 €/mois
+            - montant: 1.3%
+              plafond: 2100 €/mois
+            - montant: 2.1%
+              plafond: 2367 €/mois
+            - montant: 2.9%
+              plafond: 2458 €/mois
+            - montant: 3.5%
+              plafond: 2542 €/mois
+            - montant: 4.1%
+              plafond: 2625 €/mois
+            - montant: 5.3%
+              plafond: 2917 €/mois
+            - montant: 7.5%
+              plafond: 4025 €/mois
+            - montant: 9.9%
+              plafond: 5208 €/mois
+            - montant: 11.9%
+              plafond: 5875 €/mois
+            - montant: 13.8%
+              plafond: 6817 €/mois
+            - montant: 15.8%
+              plafond: 7500 €/mois
+            - montant: 17.9%
+              plafond: 8308 €/mois
+            - montant: 20%
+              plafond: 9642 €/mois
+            - montant: 24%
+              plafond: 12971 €/mois
+            - montant: 28%
+              plafond: 16500 €/mois
+            - montant: 33%
+              plafond: 26443 €/mois
+            - montant: 38%
+              plafond: 55815 €/mois
+            - montant: 43%
+paie . impôt . taux personnalisé:
+  titre: Taux d’imposition personnalisé
+  description: |
+    Votre taux moyen d’imposition personnalisé, que vous pouvez retrouver sur :
+      - une fiche de paie
+      - un avis d’imposition
+      - votre espace personnel [impots.gouv.fr](https://impots.gouv.fr)
+  applicable si: méthode de calcul . taux personnalisé
+  question: Quel est votre taux de prélèvement à la source ?
+  unité: "%"

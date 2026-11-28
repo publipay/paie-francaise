@@ -1,0 +1,20 @@
+# Le choix de la convention collective, que conventions-collectives complète.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+---
+paie . convention collective:
+  experimental: oui
+  par défaut: "'droit commun'"
+  question: Quelle convention collective est applicable à l'entreprise ?
+  une possibilité:
+    - autre
+    - droit commun
+paie . convention collective . droit commun:
+  formule: convention collective = 'droit commun'
+  titre: Pas de convention collective (droit commun)
+paie . convention collective . autre:
+  formule: convention collective = 'autre'
+  titre: Autre convention collective

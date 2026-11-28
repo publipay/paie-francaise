@@ -1,0 +1,91 @@
+# Les assiettes : brut, assiette des cotisations, plafond du mois, assiette forfaitaire.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+
+validFrom: 2020-01-01
+sources:
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+---
+paie . assiettes:
+  titre: Assiettes et totaux de rémunération
+paie . assiettes . plafond sécurité sociale:
+  titre: plafond sécurité sociale proratisé
+  acronyme: PSS
+  unité: €/mois
+  valeur: paramètres . plafond sécurité sociale * temps de travail . effectif . quotité
+  plancher: 1 €/mois
+paie . assiettes . brut:
+  description: |
+    Le salaire brut correspond à l'intégralité des sommes perçues par le
+    salarié avant déduction des cotisations de sécurité sociale à sa charge,
+    de la contribution sociale généralisée (CSG) et de la contribution au
+    remboursement de la dette sociale (CRDS).
+  titre: Rémunération brute
+  unité: €/mois
+  somme:
+    - contrat . salaire de base
+    - avantages en nature . montant
+    - salaire . primes
+    - rupture . indemnités CDD
+    - salaire . heures supplémentaires
+    - salaire . heures complémentaires
+    - frais . non déductible
+paie . assiettes . cotisations:
+  description: |
+    L'assiette des cotisations sociales est la base de calcul d'un grand nombre de
+    cotisations sur le travail salarié. Elle comprend notamment les rémunérations
+    en espèces (salaire de base, indemnité, primes…) et les avantages en nature
+    (logement, véhicule…).
+  références:
+    Fiche Urssaf: https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/la-base-de-calcul.html
+  somme:
+    - sans prévoyance
+    - cotisations . santé . prévoyance . part employeur . non déductible socialement
+  unité: €/mois
+paie . assiettes . cotisations . sans prévoyance:
+  description: L'assiette des cotisations avant la réintégration de la part non déductible de la prévoyance employeur. C'est elle qui sert de base au calcul des prévoyances proportionnelles au revenu.
+  valeur: assiettes . brut
+  abattement: contrat . stage . gratification minimale
+paie . assiettes . forfaitaire:
+  applicable si: non
+paie . assiettes . forfaitaire . montant:
+  privé: oui
+  titre: assiette forfaitaire de cotisations
+  non applicable si: rémunération réelle
+  rend non applicable:
+    - cotisations . réductions . RGDU
+    - cotisations . réductions . lodeom
+  remplace:
+    - références à: assiettes . cotisations
+      sauf dans:
+        - cotisations . chômage . assurance chômage
+        - cotisations . retraite . complémentaire
+        - cotisations . retraite . CEG
+        - cotisations . retraite . CET
+        - convention collective
+        - cotisations . retraite . vieillesse
+    - références à: cotisations . CSG CRDS . assiette de base . assiette abattue
+  valeur: forfaitaire
+  plancher:
+    applicable si: assiettes . brut >= 1.5 * paramètres . plafond sécurité sociale
+    valeur: 70% * assiettes . brut
+  références:
+    "Cas particuliers : bases forfaitaires et franchises de cotisations ": https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/la-base-de-calcul/cas-particuliers--bases-forfaita.html
+    Montant des assiettes forfaitaires: https://www.urssaf.fr/portail/home/taux-et-baremes/assiettes-forfaitaires-et-franch.html
+    CSG-CRDS: https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/la-base-de-calcul/assiette-csg-crds.html
+    "Agirc-arco : circulaire 2019-01-DRJ": https://www.agirc-arrco.fr/wp-content/uploads/2021/10/2019-1-DRJ_Reglementation__applicable_aux_entreprises.pdf#page=29
+  note: |
+    Il existe une règle générale d'encadrement des assiettes forfaitaires. Lorsque la rémunération est supérieure ou égale à
+    1,5 fois le plafond de la sécurité sociale, l'assiette forfaitaire retenue ne peut être inférieure à 70% de la rémunération
+paie . assiettes . forfaitaire . montant . temps de travail plafond sécurité sociale:
+  remplace:
+    références à: assiettes . plafond sécurité sociale
+    sauf dans:
+      - cotisations . chômage . assurance chômage
+      - cotisations . retraite . complémentaire
+      - cotisations . retraite . CEG
+      - cotisations . retraite . CET
+      - convention collective
+  valeur: paramètres . plafond sécurité sociale
+paie . assiettes . forfaitaire . rémunération réelle:
+  question: Voulez-vous calculer les cotisations sur la rémunération réelle (au lieu de la base forfaitaire) ?
+  par défaut: non
