@@ -1,0 +1,281 @@
+# Rest days of working time reduction (jours de RTT), which modele-social does not have: the
+# compensatory indemnity of the days not taken at the end of the contract, and the buy-back of days
+# the employee renounces (loi n° 2022-1157, article 5), two lines of the payslip.
+#
+# Extension of modele-social. The days taken, their acquisition and the balances are payroll-core's
+# (see rtt.ts): they change no amount. At the end of the contract, when the agreement provides it,
+# the days acquired and not taken are paid at the maintained salary (the monthly base salary and
+# seniority bonus over the average jours ouvrés of a month, 21.67), which payroll-core sets. It is
+# part of the gross salary and of the net social amount.
+#
+# The buy-back (version 2026.2): the days the employee renounces, at their request and with the
+# employer's agreement, are paid as worked days with a majoration at least equal to the company's
+# rate of the first overtime hour, 25 % by default (C. trav. L3121-36), on 7 hours a day at the
+# overtime hourly rate. For the days acquired from 1 January 2022 to 31 December 2026 (payroll-core
+# sets the start of their reference period), the pay has the overtime exemptions (article 5, II):
+# it is added to modele-social's overtime pay, so that the employee reduction (CSS L241-17), the
+# income tax exemption within its annual limit (CGI 81 quater) and the CSG base follow, and 7
+# hours a day are added to the overtime hours of the employer deduction (L241-18, L241-18-1) and
+# to the working time of the general reduction's minimum wage (BOSS, Exonérations heures
+# supplémentaires et complémentaires, § 765 to 810). Outside these dates, the pay is only part of
+# the gross.
+#
+# The days of an annual days package (version 2026.3): an employee may renounce rest days by an
+# amendment to the agreement, with a majoration of 10 % at least (C. trav. L3121-59), here the
+# company's rate. Only the majoration has the overtime exemptions (CSS L241-17 I 4°, CGI 81
+# quater), and 7 hours a day count for the employer deduction (L241-18 II, L241-18-1 II), not for
+# the general reduction's minimum wage, which a buy-back of days does not increase (BOSS,
+# Allègements généraux, § 860); payroll-core says whether the employee has a days package.
+#
+# modele-social sums the gross salary and the net social amount from their elements, and the rule
+# layer `paid-leave` already replaces both; publicodes applies only one replacement of a rule, the
+# first by priority, without chaining them. The replacements here come first (priority 1) except
+# within `salarié . congés payés`, so that `salarié . rémunération . brut` in their own sums is the
+# paid leave's: the gross is the paid leave's gross plus the indemnity.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - >-
+    Cour de cassation, chambre sociale, 18 mars 2015, n° 13-16.369 (publié au Bulletin), lu sur
+    courdecassation.fr le 26 octobre 2026 : « A défaut d'un accord collectif prévoyant une
+    indemnisation, l'absence de prise des jours de repos au titre de la réduction du temps de
+    travail n'ouvre droit à une indemnité que si cette situation est imputable à l'employeur. »
+    https://www.courdecassation.fr/decision/6079c7049ba5988459c57540
+  - >-
+    Loi n° 2022-1157 du 16 août 2022 de finances rectificative pour 2022, article 5 (JORFTEXT000046186661),
+    modifié par la loi n° 2025-127 du 14 février 2025, article 8, lu sur Légifrance le 26 octobre
+    2026 : le salarié peut, sur sa demande et en accord avec l'employeur, renoncer à tout ou partie
+    des journées ou demi-journées de repos acquises au titre des périodes postérieures au 1er
+    janvier 2022 et jusqu'au 31 décembre 2026 ; « Les journées ou demi-journées travaillées à la
+    suite de l'acceptation de cette demande donnent lieu à une majoration de salaire au moins égale
+    au taux de majoration de la première heure supplémentaire applicable dans l'entreprise » ; leurs
+    rémunérations ouvrent droit au bénéfice des articles L. 241-17, L. 241-18 et L. 241-18-1 du code
+    de la sécurité sociale et de l'exonération d'impôt sur le revenu de l'article 81 quater du code
+    général des impôts, prise en compte pour sa limite annuelle.
+    https://www.legifrance.gouv.fr/loda/id/JORFTEXT000046186661
+  - >-
+    BOSS, Exonérations heures supplémentaires et complémentaires, chapitre 3, La monétisation des
+    journées de RTT auxquelles le salarié renonce, § 750 à 830 (mis à jour le 8 juin 2026), lu le
+    26 octobre 2026 : les heures de la journée monétisée comptent dans la valeur du SMIC de la
+    réduction générale ; la réduction salariale s'applique à la rémunération des jours ; la
+    déduction forfaitaire (1,50 € sous 20 salariés, 0,50 € à partir de 20) s'applique à chaque heure
+    supplémentaire réalisée en conséquence du rachat, 7 heures par jour dans ses exemples ; les jours
+    de repos des conventions de forfait en jours et les jours soldés au solde de tout compte ne sont
+    pas concernés.
+    https://boss.gouv.fr/portail/accueil/exonerations/exonerations-heures-supplementai.html
+  - Code du travail, article L3121-36 (à défaut d'accord, majoration de 25 % pour chacune des huit
+    premières heures supplémentaires).
+  - >-
+    Code du travail, article L3121-59 (LEGIARTI000033003238), lu sur Légifrance le 26 octobre 2026 :
+    « Le salarié qui le souhaite peut, en accord avec son employeur, renoncer à une partie de ses
+    jours de repos en contrepartie d'une majoration de son salaire. [...] Un avenant à la
+    convention de forfait conclue entre le salarié et l'employeur détermine le taux de la
+    majoration applicable à la rémunération de ce temps de travail supplémentaire, sans qu'il
+    puisse être inférieur à 10 %. »
+  - >-
+    Code de la sécurité sociale, article L241-17, I, 4° (LEGIARTI000037947458) : la réduction de
+    cotisations salariales porte sur « La majoration de rémunération versée aux salariés ayant conclu
+    la convention de forfait en jours sur l'année [...] en contrepartie de leur renonciation [...] à
+    des jours de repos » ; articles L241-18, II et L241-18-1, II : une déduction forfaitaire égale
+    à sept fois le montant horaire pour chaque jour de repos auquel renonce un salarié au forfait en
+    jours ; Code général des impôts, article 81 quater, I (LEGIARTI000046195916) : exonération des
+    rémunérations et majorations mentionnées au I de l'article L. 241-17, dans une limite annuelle
+    de 7 500 €.
+  - >-
+    BOSS, Allègements généraux, § 860, lu le 26 octobre 2026 : pour un forfait en jours, le salaire
+    minimum « ne peut pas être majoré pour tenir compte d'un complément de rémunération qui
+    résulterait d'un rachat de jours ».
+  - BOSS, Bulletin de paie, montant net social (la rémunération brute, moins les cotisations et
+    contributions sociales obligatoires à la charge du salarié),
+    https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html
+---
+salarié . rtt:
+  titre: Jours de réduction du temps de travail (RTT)
+  description: |
+    Les jours de repos acquis au titre de la réduction du temps de travail, fixés par l'accord
+    d'entreprise ou de branche ou par la convention de forfait en jours.
+
+salarié . rtt . indemnité compensatrice:
+  titre: Indemnité compensatrice de RTT
+  description: |
+    À la rupture du contrat, quand l'accord collectif le prévoit, les jours de RTT acquis et non
+    pris sont payés au maintien de salaire : le salaire de base et la prime d'ancienneté d'un mois,
+    divisés par le nombre moyen de jours ouvrés d'un mois (21,67), multipliés par les jours non
+    pris.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rtt . rémunération brute:
+  titre: Rémunération brute avec l'indemnité compensatrice de RTT
+  description: |
+    L'indemnité compensatrice de RTT et le rachat de jours de RTT sans les exonérations des heures
+    supplémentaires font partie du salaire brut, après les indemnités de congés payés ; le rachat
+    éligible en fait partie avec les heures supplémentaires.
+  remplace:
+    références à: salarié . rémunération . brut
+    priorité: 1
+    sauf dans: salarié . congés payés
+  unité: €/mois
+  somme:
+    - salarié . rémunération . brut
+    - indemnité compensatrice
+    - rachat . non exonéré
+
+salarié . rtt . montant net social:
+  titre: Montant net social avec l'indemnité compensatrice de RTT
+  description: |
+    L'indemnité compensatrice de RTT et le rachat de jours de RTT sans les exonérations des heures
+    supplémentaires font partie du montant net social, que modele-social additionne à partir des
+    éléments du salaire brut.
+  remplace:
+    références à: salarié . rémunération . montant net social
+    priorité: 1
+    sauf dans: salarié . congés payés
+  unité: €/mois
+  somme:
+    - salarié . rémunération . montant net social
+    - indemnité compensatrice
+    - rachat . non exonéré
+
+salarié . rtt . rachat:
+  titre: Rachat de jours de RTT
+  description: |
+    Les jours de RTT auxquels le salarié renonce, à sa demande et avec l'accord de l'employeur, sont
+    travaillés et payés avec une majoration au moins égale à celle de la première heure
+    supplémentaire : 7 heures par jour au taux horaire des heures supplémentaires, majorées.
+  unité: €/mois
+  produit:
+    - jours
+    - 7 heure/jour
+    - salarié . rémunération . taux horaire . heures supplémentaires
+    - somme:
+        - 1
+        - majoration
+
+salarié . rtt . rachat . jours:
+  titre: Jours de RTT rachetés
+  unité: jour/mois
+  valeur: 0 jour/mois
+
+salarié . rtt . rachat . majoration:
+  titre: Majoration des jours rachetés
+  description: |
+    Au moins le taux de la première heure supplémentaire applicable dans l'entreprise : 25 % à
+    défaut d'accord.
+  unité: '%'
+  valeur: 25%
+
+salarié . rtt . rachat . début des jours:
+  titre: Début de la période d'acquisition des jours rachetés
+  description: Le premier jour de la période de référence des RTT dont les jours sont rachetés.
+  type: date
+  valeur: 01/01/2026
+
+salarié . rtt . rachat . forfait jours:
+  titre: Jours de repos d'une convention de forfait en jours
+  description: |
+    Le salarié a une convention de forfait annuel en jours : le rachat de ses jours de repos relève
+    de l'article L3121-59 du code du travail.
+  valeur: non
+
+salarié . rtt . rachat . éligible:
+  titre: Jours rachetés éligibles aux exonérations des heures supplémentaires
+  description: |
+    Hors forfait en jours, les jours acquis au titre des périodes postérieures au 1er janvier 2022
+    et jusqu'au 31 décembre 2026.
+  toutes ces conditions:
+    - forfait jours = non
+    - début des jours >= 01/01/2022
+    - début des jours <= 31/12/2026
+
+salarié . rtt . rachat . majoration seule:
+  titre: Majoration du rachat de jours de repos
+  unité: €/mois
+  produit:
+    - jours
+    - 7 heure/jour
+    - salarié . rémunération . taux horaire . heures supplémentaires
+    - majoration
+
+salarié . rtt . rachat . exonéré:
+  titre: Rachat de jours de RTT avec les exonérations des heures supplémentaires
+  unité: €/mois
+  variations:
+    - si: forfait jours
+      alors: majoration seule
+    - si: éligible
+      alors: rachat
+    - sinon: 0 €/mois
+
+salarié . rtt . rachat . non exonéré:
+  titre: Rachat de jours de RTT sans les exonérations des heures supplémentaires
+  unité: €/mois
+  valeur: rachat - exonéré
+
+salarié . rtt . rachat . heures:
+  titre: Heures supplémentaires des jours rachetés éligibles
+  description: Sept heures par jour, pour le SMIC de la réduction générale, hors forfait en jours.
+  unité: heure/mois
+  variations:
+    - si: éligible
+      alors: jours * 7 heure/jour
+    - sinon: 0 heure/mois
+
+salarié . rtt . rachat . heures de la déduction:
+  titre: Heures des jours rachetés pour la déduction forfaitaire patronale
+  description: Sept heures par jour, pour les jours éligibles et ceux d'un forfait en jours.
+  unité: heure/mois
+  variations:
+    - si:
+        une de ces conditions:
+          - éligible
+          - forfait jours
+      alors: jours * 7 heure/jour
+    - sinon: 0 heure/mois
+
+salarié . rtt . heures supplémentaires:
+  titre: Rémunération des heures supplémentaires avec le rachat de jours de RTT
+  description: |
+    Le rachat éligible a les exonérations des heures supplémentaires : réduction de cotisations
+    salariales, exonération d'impôt sur le revenu dans sa limite annuelle, assiette de la CSG.
+  # Only where modele-social sums the overtime pay: evaluated itself, or from an expression (the
+  # payslip's overtime line), it stays the overtime's.
+  remplace:
+    références à: salarié . rémunération . heures supplémentaires
+    dans:
+      - salarié . rémunération . brut
+      - salarié . rémunération . montant net social
+      - salarié . rémunération . net . imposable . heures supplémentaires et complémentaires défiscalisées
+      - salarié . cotisations . exonérations . heures supplémentaires . salarié
+      - salarié . rémunération . indemnités CDD . fin de contrat
+  unité: €/mois
+  somme:
+    - salarié . rémunération . heures supplémentaires
+    - rachat . exonéré
+
+salarié . rtt . heures pour la déduction forfaitaire:
+  titre: Heures supplémentaires de la déduction forfaitaire patronale avec le rachat de jours de RTT
+  remplace:
+    références à: salarié . temps de travail . heures supplémentaires
+    dans: salarié . cotisations . exonérations . heures supplémentaires . employeur
+  unité: heure/mois
+  somme:
+    - salarié . temps de travail . heures supplémentaires
+    - rachat . heures de la déduction
+
+salarié . rtt . temps de travail pour le SMIC:
+  titre: Temps de travail du SMIC de la réduction générale avec le rachat de jours de RTT
+  remplace:
+    références à: salarié . temps de travail
+    dans: salarié . temps de travail . SMIC
+  unité: heure/mois
+  somme:
+    - salarié . temps de travail
+    - rachat . heures

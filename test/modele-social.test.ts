@@ -1,5 +1,5 @@
 /**
- * Differential check of the migration from modele-social 11.1.0: every rule of paie-legale that
+ * Differential check of the migration from modele-social 11.1.0: every rule of the base layer that
  * modele-social also has gives the same value, for situations of employees (an employee's
  * modele-social situation sets `dirigeant` to `non`, the value paie-legale's cuts stand for).
  */
@@ -10,8 +10,10 @@ import modeleSocial from "modele-social";
 import { COMPILED_LAYERS, RULE_LAYERS } from "../src/index.ts";
 
 const quiet = { logger: { log() {}, warn() {}, error() {} } };
-const layers = await Promise.all(RULE_LAYERS.map((name) => COMPILED_LAYERS[name].at(-1)!.loadRules()));
-const rules = Object.assign({}, ...layers) as Record<string, Rule>;
+// The base layer only: the other layers correct and complete it on purpose (the taxable net of
+// taxable-income, the provident rates, the exemptions), and are checked by payroll-core's tests.
+assert.equal(RULE_LAYERS[0], "social");
+const rules = await COMPILED_LAYERS.social.at(-1)!.loadRules();
 
 /** Changed on purpose: the household's income tax scale is left out, so the default is the neutral rate. */
 const CHANGED = new Set(["impôt . méthode de calcul . par défaut"]);

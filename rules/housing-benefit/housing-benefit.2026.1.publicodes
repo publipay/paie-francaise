@@ -1,0 +1,98 @@
+# Housing benefit in kind (avantage en nature logement): the flat-rate valuation of the Urssaf,
+# which modele-social does not have (its `avantages en nature . autres` takes an amount).
+#
+# Extension of modele-social. The flat rate is a minimum for the contributions: a collective
+# agreement's higher valuation applies instead, a lower one does not (BOSS, Avantages en nature,
+# § 60). payroll-core takes the higher of the two and sets it on `avantages en nature . autres`.
+# Not modelled: the employer's option for the cadastral rental value and the actual accessory
+# costs, the employee's rent, the weekly valuation of an incomplete month.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - Arrêté du 25 février 2025 relatif à l'évaluation des avantages en nature pour le calcul des
+    cotisations de sécurité sociale, article 2 (barème forfaitaire du logement en huit tranches de
+    rémunération, accessoires compris).
+  - BOSS, Avantages en nature, chapitre 3, § 280 (montants au 1er janvier 2026, pour une pièce et
+    par pièce principale) et § 290 (pièces principales),
+    https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/avantages-en-nature.html
+  - BOSS, Avantages en nature, chapitre 1, § 60 (le forfait est une évaluation minimale, à défaut
+    d'une évaluation supérieure de la convention collective).
+---
+salarié . rémunération . avantage logement forfaitaire:
+  titre: Avantage en nature logement, évaluation forfaitaire
+  description: |
+    Forfait mensuel de l'Urssaf selon la rémunération brute en espèces du mois et le nombre de
+    pièces principales du logement, accessoires (eau, gaz, électricité, chauffage, garage)
+    compris. Défini à partir du 1er janvier 2026 seulement.
+  unité: €/mois
+  variations:
+    - si: date >= 01/01/2026
+      alors:
+        variations:
+          - si: pièces principales > 1 pièce
+            alors: valeur par pièce * pièces principales
+          - sinon: valeur pour une pièce
+  références:
+    BOSS, Avantages en nature: https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/avantages-en-nature.html
+
+salarié . rémunération . avantage logement forfaitaire . pièces principales:
+  titre: Pièces principales du logement
+  description: Pièces destinées au sommeil et au séjour, pourvues d'un ouvrant sur l'extérieur.
+  unité: pièce
+  par défaut: 1 pièce
+
+salarié . rémunération . avantage logement forfaitaire . rémunération en espèces:
+  titre: Rémunération brute en espèces du mois
+  unité: €/mois
+  somme:
+    - salarié . rémunération . brut
+    - (- salarié . rémunération . avantages en nature . montant)
+
+salarié . rémunération . avantage logement forfaitaire . valeur pour une pièce:
+  titre: Forfait pour un logement d'une pièce
+  description: Montants au 1er janvier 2026.
+  unité: €/mois
+  variations:
+    - si: rémunération en espèces < 2002.50 €/mois
+      alors: 79.70 €/mois
+    - si: rémunération en espèces < 2403.00 €/mois
+      alors: 93.00 €/mois
+    - si: rémunération en espèces < 2803.50 €/mois
+      alors: 106.20 €/mois
+    - si: rémunération en espèces < 3604.50 €/mois
+      alors: 119.40 €/mois
+    - si: rémunération en espèces < 4405.50 €/mois
+      alors: 146.40 €/mois
+    - si: rémunération en espèces < 5206.50 €/mois
+      alors: 172.60 €/mois
+    - si: rémunération en espèces < 6007.50 €/mois
+      alors: 199.40 €/mois
+    - sinon: 225.60 €/mois
+
+salarié . rémunération . avantage logement forfaitaire . valeur par pièce:
+  titre: Forfait par pièce principale
+  description: Montants au 1er janvier 2026, pour un logement de plusieurs pièces.
+  unité: €/pièce/mois
+  variations:
+    - si: rémunération en espèces < 2002.50 €/mois
+      alors: 42.60 €/pièce/mois
+    - si: rémunération en espèces < 2403.00 €/mois
+      alors: 59.70 €/pièce/mois
+    - si: rémunération en espèces < 2803.50 €/mois
+      alors: 79.70 €/pièce/mois
+    - si: rémunération en espèces < 3604.50 €/mois
+      alors: 99.50 €/pièce/mois
+    - si: rémunération en espèces < 4405.50 €/mois
+      alors: 126.10 €/pièce/mois
+    - si: rémunération en espèces < 5206.50 €/mois
+      alors: 152.40 €/pièce/mois
+    - si: rémunération en espèces < 6007.50 €/mois
+      alors: 185.70 €/pièce/mois
+    - sinon: 212.30 €/pièce/mois

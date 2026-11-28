@@ -1,0 +1,77 @@
+# Rest days of working time reduction (jours de RTT) acquired and not taken at the end of the
+# contract, which modele-social does not have: the compensatory indemnity, a line of the payslip.
+#
+# Extension of modele-social. The days taken, their acquisition and the balances are payroll-core's
+# (see rtt.ts): they change no amount. At the end of the contract, when the agreement provides it,
+# the days acquired and not taken are paid at the maintained salary (the monthly base salary and
+# seniority bonus over the average jours ouvrés of a month, 21.67), which payroll-core sets. It is
+# part of the gross salary and of the net social amount.
+#
+# modele-social sums the gross salary and the net social amount from their elements, and the rule
+# layer `paid-leave` already replaces both; publicodes applies only one replacement of a rule, the
+# first by priority, without chaining them. The replacements here come first (priority 1) except
+# within `salarié . congés payés`, so that `salarié . rémunération . brut` in their own sums is the
+# paid leave's: the gross is the paid leave's gross plus the indemnity.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - >-
+    Cour de cassation, chambre sociale, 18 mars 2015, n° 13-16.369 (publié au Bulletin), lu sur
+    courdecassation.fr le 26 octobre 2026 : « A défaut d'un accord collectif prévoyant une
+    indemnisation, l'absence de prise des jours de repos au titre de la réduction du temps de
+    travail n'ouvre droit à une indemnité que si cette situation est imputable à l'employeur. »
+    https://www.courdecassation.fr/decision/6079c7049ba5988459c57540
+  - BOSS, Bulletin de paie, montant net social (la rémunération brute, moins les cotisations et
+    contributions sociales obligatoires à la charge du salarié),
+    https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html
+---
+salarié . rtt:
+  titre: Jours de réduction du temps de travail (RTT)
+  description: |
+    Les jours de repos acquis au titre de la réduction du temps de travail, fixés par l'accord
+    d'entreprise ou de branche ou par la convention de forfait en jours.
+
+salarié . rtt . indemnité compensatrice:
+  titre: Indemnité compensatrice de RTT
+  description: |
+    À la rupture du contrat, quand l'accord collectif le prévoit, les jours de RTT acquis et non
+    pris sont payés au maintien de salaire : le salaire de base et la prime d'ancienneté d'un mois,
+    divisés par le nombre moyen de jours ouvrés d'un mois (21,67), multipliés par les jours non
+    pris.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rtt . rémunération brute:
+  titre: Rémunération brute avec l'indemnité compensatrice de RTT
+  description: |
+    L'indemnité compensatrice de RTT fait partie du salaire brut, après les indemnités de congés
+    payés.
+  remplace:
+    références à: salarié . rémunération . brut
+    priorité: 1
+    sauf dans: salarié . congés payés
+  unité: €/mois
+  somme:
+    - salarié . rémunération . brut
+    - indemnité compensatrice
+
+salarié . rtt . montant net social:
+  titre: Montant net social avec l'indemnité compensatrice de RTT
+  description: |
+    L'indemnité compensatrice de RTT fait partie du montant net social, que modele-social
+    additionne à partir des éléments du salaire brut.
+  remplace:
+    références à: salarié . rémunération . montant net social
+    priorité: 1
+    sauf dans: salarié . congés payés
+  unité: €/mois
+  somme:
+    - salarié . rémunération . montant net social
+    - indemnité compensatrice

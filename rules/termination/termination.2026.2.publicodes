@@ -1,0 +1,209 @@
+# The end of the employment contract, which modele-social does not have: the indemnities of a
+# dismissal, a conventional termination and a retirement.
+#
+# Extension of modele-social. payroll-core computes, on the payslip of the month the contract
+# ends, the indemnity paid (the legal one by default, or the amount entered: C. trav. L1234-9 and
+# R1234-2 for a dismissal, L1237-13 for a conventional termination, L1237-7 for a retirement at the
+# employer's initiative, D1237-1 for a voluntary retirement; see termination.ts) and splits it
+# (BOSS, Indemnités de rupture):
+# - the part excluded from the contributions and from the CSG and CRDS, and the part excluded from
+#   the contributions only: paid with the net pay (`versement`, a deduction from the net pay,
+#   negative), outside the gross;
+# - the part subject to the contributions: in the gross, through modele-social's bonuses
+#   (`primes`, replaced in the gross and the net social amount only), so that every contribution
+#   applies to it; except for a voluntary retirement, it is taken out of modele-social's CSG and
+#   CRDS base, whose 1.75 % abatement it does not have (CSS L136-1-1 III 5°).
+# The CSG and CRDS of the last two parts are computed here without abatement (`assiette CSG`): the
+# CSG at modele-social's rates of the activity income, deductible on the taxable part only (CGI 154
+# quinquies), whose base payroll-core sets (`assiette CSG imposable`). The taxable net gets the
+# taxable part of the indemnity (CGI 80 duodecies) less its deductible CSG and contributions,
+# instead of the subject part already in the gross and its contributions (`net imposable`, which
+# payroll-core sets). The employer's contribution of 40 % on the part
+# excluded from the contributions of a conventional termination or a retirement at the employer's
+# initiative (CSS L137-12) is set by payroll-core. The forfait social is not due (L137-15 3°).
+#
+# Version 2026.2: the conventional termination, the retirements, the amount entered and the part
+# subject to contributions; version 2026.1 had the legal dismissal indemnity within two ceilings.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - >-
+    Code du travail, articles L1237-13 (LEGIARTI000019071182 ; indemnité spécifique de rupture
+    conventionnelle au moins égale à l'indemnité de L1234-9) et D1237-1 (LEGIARTI000018537484 ;
+    indemnité de départ en retraite d'un demi-mois après dix ans d'ancienneté, un mois après
+    quinze, un mois et demi après vingt, deux mois après trente), lus sur Légifrance le
+    28 octobre 2026.
+  - >-
+    Code de la sécurité sociale, article L137-12 (LEGIARTI000053282399, version du 31 décembre
+    2025 : contribution patronale de 40 % sur la part exclue de l'assiette des cotisations des
+    indemnités de mise à la retraite et de rupture conventionnelle), et code général des impôts,
+    article 80 duodecies (LEGIARTI000051200373 : fractions non imposables des indemnités de
+    licenciement, de mise à la retraite, dans la limite de cinq plafonds, et de rupture
+    conventionnelle, imposable pour un salarié en droit de bénéficier d'une pension de retraite),
+    lus sur Légifrance le 28 octobre 2026.
+  - >-
+    BOSS, Indemnités de rupture, § 840 à § 1030 (rupture conventionnelle individuelle : montant
+    minimal, exonération de cotisations dans la limite de deux PASS indépendamment de l'impôt,
+    CSG et CRDS sans abattement au-delà du montant légal ou conventionnel, contribution patronale
+    de 40 % pour les ruptures dont le terme est postérieur au 1er janvier 2026) et § 1540 à § 1660
+    (départ volontaire à la retraite soumis dans les conditions de droit commun ; mise à la
+    retraite : exonérations et contribution patronale),
+    https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/indemnites-de-rupture.html
+  - >-
+    Code du travail, articles L1234-9 (LEGIARTI000035644154 ; indemnité de licenciement après
+    8 mois d'ancienneté ininterrompus, sauf faute grave) et L1234-11 (LEGIARTI000053153313,
+    version du 24 décembre 2025 ; la période de suspension n'entre pas en compte dans
+    l'ancienneté), lus sur Légifrance le 28 octobre 2026.
+  - >-
+    Code du travail, articles R1234-1 (LEGIARTI000035644687 ; années incomplètes au prorata des
+    mois complets), R1234-2 (LEGIARTI000035644692 ; un quart de mois de salaire par année jusqu'à
+    dix ans, un tiers au-delà) et R1234-4 (LEGIARTI000035644695 ; salaire de référence : moyenne
+    des douze derniers mois ou tiers des trois derniers), dans leur version du 27 septembre 2017
+    (décret n° 2017-1398), lus sur Légifrance le 28 octobre 2026.
+  - >-
+    BOSS, Indemnités de rupture, § 40 à § 100 (principes) et § 240 à § 380 (indemnités de
+    licenciement pour motif personnel : fraction non imposable, exclusion de l'assiette des
+    cotisations dans la limite de deux PASS, CSG et CRDS, forfait social),
+    https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/indemnites-de-rupture.html
+  - >-
+    BOSS, Montant net social, questions 20 et 21 (les indemnités de rupture sont prises en compte
+    dans le montant net social),
+    https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html
+---
+salarié . rupture:
+  titre: Rupture du contrat de travail
+  description: Sommes versées à la fin du contrat de travail.
+
+salarié . rupture . indemnité:
+  titre: Indemnité de rupture
+  description: Indemnité versée à la fin du contrat, que payroll-core répartit selon son régime.
+
+salarié . rupture . indemnité . non soumise à cotisations:
+  titre: Indemnité de rupture non soumise à cotisations
+  description: |
+    Part exclue de l'assiette des cotisations, que payroll-core renseigne : versée avec le salaire
+    net, hors du salaire brut.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . indemnité . versement:
+  titre: Indemnité de rupture (non soumise à cotisations)
+  description: Part non soumise à cotisations, versée avec le salaire net.
+  unité: €/mois
+  valeur: (- non soumise à cotisations)
+
+salarié . rupture . indemnité . soumise à cotisations:
+  titre: Indemnité de rupture soumise à cotisations
+  description: |
+    Part soumise aux cotisations, que payroll-core renseigne : elle fait partie du salaire brut.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . indemnité . hors abattement CSG:
+  titre: Part soumise à cotisations hors de l'assiette abattue de la CSG
+  description: |
+    Part soumise aux cotisations dont la CSG et la CRDS sont calculées ici sans abattement, retirée
+    de l'assiette de modele-social ; nulle pour un départ volontaire à la retraite, soumis dans les
+    conditions de droit commun. Renseignée par payroll-core.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . indemnité . assiette CSG:
+  titre: Assiette de la CSG et de la CRDS de l'indemnité de rupture
+  description: |
+    Part de l'indemnité soumise à la CSG et à la CRDS sans abattement : au-delà de la part qui en
+    est exclue. Renseignée par payroll-core.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . indemnité . assiette CSG imposable:
+  titre: Part imposable de l'assiette de la CSG
+  description: |
+    Part de l'assiette de la CSG qui est imposable, seule à ouvrir droit à la CSG déductible.
+    Renseignée par payroll-core.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . indemnité . imposable:
+  titre: Part imposable de l'indemnité de rupture
+  description: |
+    Fraction imposable de l'indemnité (CGI 80 duodecies), que payroll-core renseigne.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . indemnité . CSG déductible:
+  titre: CSG déductible sur l'indemnité de rupture
+  description: CSG au taux des revenus d'activité, sans abattement, sur la part imposable.
+  unité: €/mois
+  produit:
+    - assiette CSG imposable
+    - salarié . cotisations . CSG-CRDS . CSG . déductible . taux
+
+salarié . rupture . indemnité . CSG non déductible et CRDS:
+  titre: CSG non déductible et CRDS sur l'indemnité de rupture
+  description: |
+    CSG non déductible sur la part imposable, toute la CSG sur la part non imposable, et la CRDS,
+    sans abattement.
+  unité: €/mois
+  somme:
+    - produit:
+        - assiette CSG imposable
+        - salarié . cotisations . CSG-CRDS . CSG . non déductible . taux
+    - produit:
+        - valeur: assiette CSG - assiette CSG imposable
+        - somme:
+            - salarié . cotisations . CSG-CRDS . CSG . déductible . taux
+            - salarié . cotisations . CSG-CRDS . CSG . non déductible . taux
+    - produit:
+        - assiette CSG
+        - salarié . cotisations . CSG-CRDS . CRDS . taux
+
+salarié . rupture . indemnité . net imposable:
+  titre: Indemnité de rupture dans le net imposable
+  description: |
+    Correction du net imposable de modele-social, que payroll-core renseigne : la part imposable
+    de l'indemnité diminuée de la CSG déductible et des cotisations déductibles de sa part
+    imposable, à la place de la part soumise déjà dans le salaire brut et de ses cotisations.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . contribution patronale:
+  titre: Contribution patronale sur les indemnités de rupture conventionnelle et de mise à la retraite
+  description: |
+    Contribution de 40 % sur la part exclue de l'assiette des cotisations (CSS L137-12), que
+    payroll-core renseigne.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . primes:
+  titre: Primes avec l'indemnité de rupture soumise à cotisations
+  description: |
+    La part de l'indemnité soumise aux cotisations fait partie du salaire brut et du montant net
+    social, comme les primes.
+  remplace:
+    références à: salarié . rémunération . primes
+    dans:
+      - salarié . rémunération . brut
+      - salarié . rémunération . montant net social
+  unité: €/mois
+  somme:
+    - salarié . rémunération . primes
+    - indemnité . soumise à cotisations
+
+salarié . rupture . assiette CSG avant abattement:
+  titre: Assiette de la CSG avant abattement, sans l'indemnité de rupture
+  description: |
+    L'assiette de la CSG et de la CRDS de modele-social, avant son abattement, sans la part de
+    l'indemnité dont elles sont calculées ici.
+  remplace:
+    références à: salarié . cotisations . assiette . sans prévoyance
+    dans: salarié . cotisations . CSG-CRDS . assiette de base . assiette avant abattement
+  unité: €/mois
+  valeur: salarié . cotisations . assiette . sans prévoyance - indemnité . hors abattement CSG

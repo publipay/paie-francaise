@@ -1,0 +1,78 @@
+# Taxable net salary (net imposable): correction of modele-social for the provident insurance.
+#
+# modele-social adds the whole employer provident share (`prévoyances . employeur`) to the
+# taxable net, and caps only the employee share. Under article 83 1° quater of the CGI
+# (BOI-RSA-BASE-30-10-20 of 10 August 2026, § 200, 270 and 290), the employee contributions and the employer share
+# other than health costs (incapacity, disability, death) are deductible up to 5 % of the
+# social security ceiling plus 2 % of the gross salary, within 2 % of 8 ceilings: only the
+# excess is taxable. The employer share of the health insurance is taxable from the first euro.
+# Proposed upstream in the `impot-prevoyance-deductible` branch of the publipay/mon-entreprise
+# fork: stop using this layer with a modele-social release that includes the fix.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: correction
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - Code général des impôts, article 83, 1° quater (déduction des cotisations de prévoyance
+    complémentaire dans la limite de 5 % du plafond de la sécurité sociale et de 2 % de la
+    rémunération, sans excéder 2 % de 8 plafonds).
+  - >-
+    BOFiP BOI-RSA-BASE-30-10-20 du 10 août 2026 : § 200 (cotisations déductibles, part patronale
+    des frais de santé imposable), § 270 (limite de déduction), § 140 (rémunération annuelle
+    brute) et § 290 (sort des cotisations excédentaires), lu le 1er novembre 2026,
+    https://bofip.impots.gouv.fr/bofip/5956-PGP.html/identifiant=BOI-RSA-BASE-30-10-20-20260810
+---
+salarié . rémunération . net . imposable . prévoyance déductible:
+  titre: Prévoyance déductible du net imposable
+  description: |
+    Cotisations salariales de prévoyance et de mutuelle, et part patronale de la prévoyance
+    incapacité, invalidité, décès (hors frais de santé), déductibles dans la limite fiscale.
+  unité: €/mois
+  somme:
+    - salarié . cotisations . prévoyances . salarié
+    - salarié . cotisations . prévoyances . incapacité invalidité décès . employeur
+  références:
+    BOFIP BOI-RSA-BASE-30-10-20: https://bofip.impots.gouv.fr/bofip/5956-PGP.html/identifiant=BOI-RSA-BASE-30-10-20-20260810
+
+salarié . rémunération . net . imposable . prévoyance déductible . plafond:
+  titre: Limite de déduction de la prévoyance
+  description: |
+    5 % du plafond de la sécurité sociale plus 2 % de la rémunération brute (y compris la
+    part patronale de la mutuelle, imposable), sans dépasser 2 % de 8 plafonds.
+  unité: €/mois
+  valeur:
+    somme:
+      - 5% * plafond sécurité sociale
+      - produit:
+          - 2%
+          - somme:
+              - salarié . rémunération . brut
+              - salarié . cotisations . prévoyances . santé . employeur
+  plafond: 2% * 8 * plafond sécurité sociale
+
+salarié . rémunération . net . imposable . prévoyance déductible . excédent:
+  titre: Prévoyance au-delà de la limite de déduction
+  description: Réintégrée dans le net imposable (parts patronale et salariale).
+  unité: €/mois
+  valeur: >-
+    salarié . rémunération . net . imposable . prévoyance déductible -
+    salarié . rémunération . net . imposable . prévoyance déductible . plafond
+  plancher: 0 €/mois
+
+salarié . rémunération . net . imposable . avant déductions:
+  titre: Net imposable avant les exonérations et déductions
+  description: |
+    Remplace la règle de modele-social : seule la part patronale de la mutuelle est ajoutée
+    au premier euro, la prévoyance ne l'est qu'au-delà de la limite de déduction.
+  unité: €/mois
+  remplace: salarié . rémunération . net . imposable . sans déductions
+  somme:
+    - salarié . rémunération . net
+    - salarié . cotisations . CSG-CRDS . non déductible
+    - salarié . cotisations . prévoyances . santé . employeur
+    - salarié . rémunération . net . imposable . prévoyance déductible . excédent

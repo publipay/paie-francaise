@@ -1,0 +1,256 @@
+# Paid leave (congés payés) taken in the month, which modele-social does not have: the absence and
+# the indemnity, two lines of the payslip, at the higher of the maintained salary and the tenth.
+#
+# Extension of modele-social. payroll-core sets the base salary of the days of leave in actual
+# days (for each day of leave counted, the monthly salary divided by the jours ouvrables or ouvrés
+# of the month, public holidays included), which is deducted and paid back as the indemnity at the
+# maintained salary. For the days taken on the previous reference period, it also sets the tenth of
+# that period's gross pay, prorated by the days taken over the days acquired, and the pay maintained
+# for them (the base salary and the seniority bonus of these days); the indemnity adds the excess of
+# the tenth, which is part of the gross salary. payroll-core keeps the balances (see paid-leave.ts).
+# At the end of the contract, with the balances, the days acquired and not taken are paid by the
+# compensatory indemnity (L3141-28), at the higher of the tenth (of the previous period's base for
+# its days not taken, and of the current period's, the last month included, for its own) and the
+# maintained salary (the monthly base salary and seniority bonus over the average jours ouvrables
+# or ouvrés of a month, 26 or 21.67); payroll-core sets both. It is part of the gross salary. With
+# the balances, a fixed-term contract gets it instead of modele-social's paid leave indemnity spread
+# over its months. Not modelled: the building and public works funds (payroll-core refuses a leave
+# for these agreements).
+#
+# The excess of the tenth and the compensatory indemnity are also added to the net social amount,
+# which modele-social sums from the elements of the gross rather than from the gross itself.
+#
+# The splitting days (jours de fractionnement, L3141-23, the supplementary rule that applies
+# without a collective or company agreement): payroll-core sets the days of the principal leave of
+# the previous period taken outside 1 May to 31 October, in jours ouvrables (those beyond 24 jours
+# ouvrables are not counted: the fifth week is taken as the days outside), and adds the days the rule
+# gives to the previous period's balance; the employer can disable them (the employees' waiver, or
+# an agreement that sets them aside). The agreement's extra days and the days carried over by
+# agreement are payroll-core's (see paid-leave.ts).
+#
+# The extra days for dependent children (L3141-8): payroll-core sets their number (on the 30 April
+# of the year), whether the employee was under 21 on the 30 April of the previous year and the
+# legal days of the closing period, in jours ouvrables, and adds the days the rule gives to it.
+# The agreements' extra days that are paid when not taken by the end of their period (HCR) are paid
+# then, at the higher of their tenth and the maintained salary, which payroll-core sets.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - Code du travail, article L3141-24 (indemnité de congé, égale au dixième de la rémunération
+    brute totale perçue au cours de la période de référence, sans pouvoir être inférieure à la
+    rémunération que le salarié aurait perçue s'il avait continué à travailler).
+  - Code du travail, articles L3141-3 (deux jours et demi ouvrables par mois, trente jours au
+    plus), L3141-7 (arrondi au nombre entier immédiatement supérieur) et R3141-4 (période de
+    référence du 1er juin au 31 mai).
+  - Code du travail, article L3141-28 (indemnité compensatrice de congés payés à la rupture du
+    contrat, calculée selon L3141-24 à L3141-27) et article L1242-16 (indemnité compensatrice du
+    contrat à durée déterminée).
+  - BOSS, Bulletin de paie, montant net social (la rémunération brute, moins les cotisations et
+    contributions sociales obligatoires à la charge du salarié),
+    https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html
+  - Code du travail, article L3141-23 (jours de fractionnement, deux jours ouvrables quand le
+    nombre de jours de congé pris en dehors de la période du 1er mai au 31 octobre est au moins égal
+    à six, un seul quand il est compris entre trois et cinq ; les jours de congé principal dus en
+    sus de vingt-quatre jours ouvrables ne sont pas pris en compte).
+  - >-
+    Code du travail, article L3141-8 (LEGIARTI000033020798, en vigueur depuis le 10 août 2016), lu
+    sur Légifrance le 23 octobre 2026 : « Les salariés de moins de vingt et un ans au 30 avril de
+    l'année précédente bénéficient de deux jours de congé supplémentaires par enfant à charge. Ce
+    congé est réduit à un jour si le congé légal n'excède pas six jours. Les salariés âgés de vingt
+    et un ans au moins à la date précitée bénéficient également de deux jours de congé
+    supplémentaires par enfant à charge, sans que le cumul du nombre des jours de congé
+    supplémentaires et des jours de congé annuel puisse excéder la durée maximale du congé annuel
+    prévu à l'article L. 3141-3. Est réputé enfant à charge l'enfant qui vit au foyer et est âgé de
+    moins de quinze ans au 30 avril de l'année en cours et tout enfant sans condition d'âge dès lors
+    qu'il vit au foyer et qu'il est en situation de handicap. »
+    https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033020798
+  - Code du travail, article R3243-1, 6° (dates de congé et montant de l'indemnité sur le bulletin
+    de paie).
+---
+salarié . congés payés:
+  titre: Congés payés
+  description: Congés payés pris dans le mois.
+
+salarié . congés payés . salaire des jours de congé:
+  titre: Salaire de base des jours de congé
+  description: |
+    Salaire de base des jours de congé, en jours réels : pour chaque jour de congé décompté, le
+    salaire mensuel divisé par le nombre de jours ouvrables (ou ouvrés) du mois.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . congés payés . règle du dixième:
+  titre: Indemnité selon la règle du dixième
+  description: |
+    Pour les jours pris sur la période de référence précédente : le dixième de la rémunération
+    brute de cette période, multiplié par les jours pris et divisé par les jours acquis.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . congés payés . maintien de salaire:
+  titre: Maintien de salaire des jours pris sur la période précédente
+  description: |
+    Rémunération que le salarié aurait perçue s'il avait travaillé les jours pris sur la période de
+    référence précédente : leur salaire de base et leur prime d'ancienneté.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . congés payés . complément du dixième:
+  titre: Complément de l'indemnité selon la règle du dixième
+  description: Ce que la règle du dixième donne de plus que le maintien de salaire.
+  unité: €/mois
+  valeur: règle du dixième - maintien de salaire
+  plancher: 0 €/mois
+
+salarié . congés payés . absence:
+  titre: Absence pour congés payés
+  description: Retenue du salaire de base des jours de congé.
+  unité: €/mois
+  valeur: (- salaire des jours de congé)
+
+salarié . congés payés . indemnité:
+  titre: Indemnité de congés payés
+  description: |
+    La plus favorable de la règle du maintien de salaire et de la règle du dixième : le salaire de
+    base des jours de congé, et le complément du dixième quand il est plus favorable.
+  unité: €/mois
+  somme:
+    - salaire des jours de congé
+    - complément du dixième
+
+salarié . congés payés . indemnité compensatrice:
+  titre: Indemnité compensatrice de congés payés
+  description: |
+    À la rupture du contrat, les congés acquis et non pris sont payés par l'indemnité compensatrice :
+    la plus favorable de la règle du dixième et du maintien de salaire.
+  unité: €/mois
+  valeur: règle du dixième
+  plancher: maintien de salaire
+
+salarié . congés payés . indemnité compensatrice . règle du dixième:
+  titre: Indemnité compensatrice selon la règle du dixième
+  description: |
+    Le dixième de la rémunération brute de la période de référence précédente, multiplié par ses
+    jours non pris et divisé par ses jours acquis, et de même pour la période en cours, le dernier
+    mois compris.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . congés payés . indemnité compensatrice . maintien de salaire:
+  titre: Indemnité compensatrice selon le maintien de salaire
+  description: |
+    Le salaire de base et la prime d'ancienneté d'un mois, divisés par le nombre moyen de jours
+    ouvrables (26) ou ouvrés (21,67) d'un mois, multipliés par les jours non pris.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . congés payés . rémunération brute:
+  titre: Rémunération brute avec les indemnités de congés payés
+  description: |
+    Le complément du dixième, l'indemnité compensatrice de congés payés et l'indemnité des congés
+    conventionnels non pris font partie du salaire brut.
+  remplace: salarié . rémunération . brut
+  unité: €/mois
+  somme:
+    - salarié . rémunération . brut
+    - complément du dixième
+    - indemnité compensatrice
+    - jours conventionnels non pris
+
+salarié . congés payés . montant net social:
+  titre: Montant net social avec les indemnités de congés payés
+  description: |
+    Le complément du dixième et l'indemnité compensatrice de congés payés font partie du montant
+    net social, que modele-social additionne à partir des éléments du salaire brut.
+  remplace: salarié . rémunération . montant net social
+  unité: €/mois
+  somme:
+    - salarié . rémunération . montant net social
+    - complément du dixième
+    - indemnité compensatrice
+    - jours conventionnels non pris
+
+salarié . congés payés . fractionnement:
+  titre: Jours de fractionnement
+  description: |
+    Deux jours ouvrables de congé supplémentaire quand le nombre de jours du congé principal pris en
+    dehors de la période du 1er mai au 31 octobre est au moins égal à six, un seul quand il est
+    compris entre trois et cinq.
+  unité: jour
+  variations:
+    - si: jours hors période >= 6 jour
+      alors: 2 jour
+    - si: jours hors période >= 3 jour
+      alors: 1 jour
+    - sinon: 0 jour
+
+salarié . congés payés . fractionnement . jours hors période:
+  titre: Jours du congé principal pris hors de la période du 1er mai au 31 octobre
+  description: |
+    En jours ouvrables, sans les jours dus en sus de vingt-quatre jours ouvrables.
+  unité: jour
+  valeur: 0 jour
+
+salarié . congés payés . enfants à charge:
+  titre: Jours de congé supplémentaires pour enfants à charge
+  description: |
+    Deux jours par enfant à charge, réduits à un jour pour un salarié de moins de 21 ans dont le
+    congé légal n'excède pas six jours ; à partir de 21 ans, sans que le total des jours
+    supplémentaires et du congé légal excède le congé annuel maximal.
+  unité: jour
+  variations:
+    - si: moins de 21 ans
+      alors:
+        variations:
+          - si: congé légal <= 6 jour
+            alors: nombre * 1 jour
+          - sinon: nombre * 2 jour
+    - sinon:
+        valeur: nombre * 2 jour
+        plafond: congé annuel maximal - congé légal
+        plancher: 0 jour
+
+salarié . congés payés . enfants à charge . nombre:
+  titre: Enfants à charge au 30 avril de l'année
+  par défaut: 0
+
+salarié . congés payés . enfants à charge . moins de 21 ans:
+  titre: Salarié de moins de 21 ans au 30 avril de l'année précédente
+  par défaut: non
+
+salarié . congés payés . enfants à charge . congé légal:
+  titre: Congé légal acquis sur la période, en jours ouvrables
+  unité: jour
+  par défaut: 0 jour
+
+salarié . congés payés . enfants à charge . congé annuel maximal:
+  titre: Durée maximale du congé annuel (article L3141-3)
+  unité: jour
+  valeur: 30 jour
+
+salarié . congés payés . jours conventionnels non pris:
+  titre: Indemnité des congés conventionnels non pris
+  description: |
+    Les jours de congé conventionnels que la convention collective fait payer quand ils ne sont
+    pas pris à la fin de leur période : la plus favorable de la règle du dixième et du maintien de
+    salaire.
+  unité: €/mois
+  valeur: règle du dixième
+  plancher: maintien de salaire
+
+salarié . congés payés . jours conventionnels non pris . règle du dixième:
+  titre: Congés conventionnels non pris selon la règle du dixième
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . congés payés . jours conventionnels non pris . maintien de salaire:
+  titre: Congés conventionnels non pris selon le maintien de salaire
+  unité: €/mois
+  valeur: 0 €/mois

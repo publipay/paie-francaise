@@ -1,0 +1,65 @@
+# The end of the employment contract, which modele-social does not have: the legal dismissal
+# indemnity.
+#
+# Extension of modele-social. payroll-core computes the legal dismissal indemnity (C. trav.
+# L1234-9, R1234-1 to R1234-4: a quarter of a month of the salary of reference per year of
+# seniority up to ten years, a third from ten years, after 8 months of seniority, the periods of
+# suspension that no text assimilates left out, L1234-11; see termination.ts) on the payslip of the
+# month the contract ends, and sets `indemnité de licenciement`. Within two annual social security
+# ceilings, the legal indemnity is not taxable (CGI 80 duodecies), excluded from the contributions
+# (CSS L242-1) and from the CSG and CRDS (L136-1-1 III 5°: within the lower of the legal amount and
+# the amount excluded from the contributions), and outside the forfait social (L137-15 3°): it is
+# paid in full with the net pay (`versement`, a deduction from the net pay, negative), outside the
+# gross and the taxable net, and is part of the net social amount (BOSS, Montant net social,
+# questions 20 and 21). Above two ceilings, payroll-core refuses it for now.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - >-
+    Code du travail, articles L1234-9 (LEGIARTI000035644154 ; indemnité de licenciement après
+    8 mois d'ancienneté ininterrompus, sauf faute grave) et L1234-11 (LEGIARTI000053153313,
+    version du 24 décembre 2025 ; la période de suspension n'entre pas en compte dans
+    l'ancienneté), lus sur Légifrance le 28 octobre 2026.
+  - >-
+    Code du travail, articles R1234-1 (LEGIARTI000035644687 ; années incomplètes au prorata des
+    mois complets), R1234-2 (LEGIARTI000035644692 ; un quart de mois de salaire par année jusqu'à
+    dix ans, un tiers au-delà) et R1234-4 (LEGIARTI000035644695 ; salaire de référence : moyenne
+    des douze derniers mois ou tiers des trois derniers), dans leur version du 27 septembre 2017
+    (décret n° 2017-1398), lus sur Légifrance le 28 octobre 2026.
+  - >-
+    BOSS, Indemnités de rupture, § 40 à § 100 (principes) et § 240 à § 380 (indemnités de
+    licenciement pour motif personnel : fraction non imposable, exclusion de l'assiette des
+    cotisations dans la limite de deux PASS, CSG et CRDS, forfait social),
+    https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/indemnites-de-rupture.html
+  - >-
+    BOSS, Montant net social, questions 20 et 21 (les indemnités de rupture sont prises en compte
+    dans le montant net social),
+    https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html
+---
+salarié . rupture:
+  titre: Rupture du contrat de travail
+  description: Sommes versées à la fin du contrat de travail.
+
+salarié . rupture . indemnité de licenciement:
+  titre: Indemnité légale de licenciement
+  description: |
+    Indemnité légale de licenciement, que payroll-core renseigne sur le bulletin du mois de la fin
+    du contrat : un quart de mois du salaire de référence par année d'ancienneté jusqu'à dix ans, un
+    tiers à partir de dix ans (C. trav. R1234-2).
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . rupture . indemnité de licenciement . versement:
+  titre: Indemnité légale de licenciement (non soumise)
+  description: |
+    Indemnité versée avec le salaire net : dans la limite de deux plafonds annuels de la sécurité
+    sociale, elle n'est ni imposable ni soumise aux cotisations, à la CSG et à la CRDS.
+  unité: €/mois
+  valeur: (- indemnité de licenciement)

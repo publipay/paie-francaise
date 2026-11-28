@@ -1,0 +1,58 @@
+# Les frais de transport personnels pris en charge par l'employeur : carburant, alimentation des
+# véhicules électriques, hybrides rechargeables ou à hydrogène, et forfait mobilités durables.
+# payroll-core renseigne la part exonérée de chacun, selon les limites annuelles, versée avec le
+# salaire net ; le reste est une prime soumise dans le salaire brut. Les règles de modele-social
+# (`trajets domicile travail`) ne servent pas : leurs plafonds ne sont plus ceux en vigueur.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - >-
+    Décret n° 2026-974 du 20 octobre 2026 (JORFTEXT000055002925, plafonds du e du 4° du III de
+    l'article L. 136-1-1 du code de la sécurité sociale) : 600 € par an, dans la limite de 300 € pour
+    le carburant ; en cumul du forfait mobilités durables avec l'abonnement, le maximum de 900 € et
+    de l'avantage de l'abonnement ; sa notice : relèvement temporaire à 1 000 € pour les sommes
+    versées jusqu'au 31 décembre 2026. Lu sur Légifrance le 4 novembre 2026.
+  - >-
+    BOSS, communiqué du 30 octobre 2026 : montants portés à 1 000 €, relèvement annualisé, sans
+    prorata (300 € versés avant le 1er octobre, complément jusqu'à 700 €), interdiction de cumul avec
+    l'abonnement suspendue pour les sommes versées jusqu'au 31 décembre 2026, conditions à préciser
+    par le projet de loi de finances pour 2027. Lu le 4 novembre 2026,
+    https://boss.gouv.fr/portail/accueil/actualites-boss-et-rescrits/actualites-boss/2026/octobre/evolution-du-traitement-social-1.html
+  - >-
+    Code général des impôts, article 81, 19° ter b (LEGIARTI000049641921, en vigueur au
+    4 novembre 2026) : exonération d'impôt dans la limite globale de 600 € par an, dont 300 € de
+    carburant ; en cumul du forfait avec l'abonnement, le maximum de 900 € et de son avantage.
+    BOFiP, BOI-RSA-CHAMP-20-30-10-20-20260407, § 255 à § 397 (exemples chiffrés). Lus le 4 novembre 2026.
+  - >-
+    BOSS, Frais professionnels, § 820 à § 900 et § 1080 à § 1160 ; BOSS, Montant net social : les
+    remboursements de frais dans la limite de leurs plafonds d'exonération n'en font pas partie.
+    Net-entreprises : déclaration en S21.G00.54 type 19. Lus le 4 novembre 2026.
+---
+salarié . frais de transport personnels:
+  titre: Frais de transport personnels
+  description: Prise en charge par l'employeur, que payroll-core répartit selon les limites annuelles.
+
+salarié . frais de transport personnels . carburant:
+  titre: Prise en charge des frais de carburant
+  description: Part exonérée, versée avec le salaire net, que payroll-core renseigne.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . frais de transport personnels . alimentation:
+  titre: Prise en charge des frais d'alimentation d'un véhicule électrique, hybride rechargeable ou à hydrogène
+  description: Part exonérée, versée avec le salaire net, que payroll-core renseigne.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . frais de transport personnels . mobilités durables:
+  titre: Forfait mobilités durables
+  description: Part exonérée, versée avec le salaire net, que payroll-core renseigne.
+  unité: €/mois
+  valeur: 0 €/mois

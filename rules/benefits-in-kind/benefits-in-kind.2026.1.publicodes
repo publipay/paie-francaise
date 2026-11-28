@@ -1,0 +1,186 @@
+# Le barème des avantages en nature, hors logement (couche `housing-benefit`) : le forfait d'un repas,
+# le minimum garanti, les taux du véhicule et de leurs abattements, le taux des NTIC. Ce fichier porte
+# les chiffres, pour qu'une revalorisation soit une nouvelle version ; payroll-core calcule la valeur
+# du mois (`benefits-in-kind.ts`) et la renseigne sur `avantages en nature . autres . montant`, comme
+# celle du logement. Les valeurs ne sont vérifiées qu'à partir du 1er janvier 2026 : avant, la règle
+# `en vigueur` est fausse et payroll-core refuse ces avantages.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - >-
+    Arrêté du 25 février 2025 relatif à l'évaluation des avantages en nature pour le calcul des
+    cotisations de sécurité sociale (JORFTEXT000051254024), articles 1er (nourriture, et personnel de
+    la restauration et des casinos), 2 (logement, semaine au quart du mois), 3 (véhicule, abattements
+    électriques), 5 (NTIC), 6 (évaluations minimales) et 7 (autres avantages). Lu sur Légifrance le
+    4 novembre 2026.
+  - >-
+    BOSS, Avantages en nature (mis à jour le 8 juin 2026), § 70, § 80, § 110, § 180 à § 200, § 240,
+    § 300, § 320, § 370 à § 390, § 450, § 620 à § 740, § 750, § 810 à § 920, § 950, § 1020 à § 1080 et
+    chapitre 7 (montants au 1er janvier et au 1er juin 2026). Lu le 4 novembre 2026,
+    https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/avantages-en-nature.html
+  - >-
+    Code du travail, articles D3231-10 à D3231-13 : valeur retenue pour le SMIC (un minimum garanti par
+    repas, la moitié dans la restauration ; 0,02 € par jour de logement ; le prix de revient pour les
+    autres avantages). Lus le 4 novembre 2026, https://code.travail.gouv.fr
+  - >-
+    Avenant n° 1 du 13 juillet 2004 à la convention collective des hôtels, cafés, restaurants,
+    article 17 (KALITEXT000005670064) : suppression de la déduction de la moitié de l'avantage
+    nourriture, qui ne compte donc pas pour le SMIC dans cette convention. Lu sur Légifrance le
+    4 novembre 2026.
+  - >-
+    Code de la sécurité sociale, article R242-1 : la contribution salariale n'est pas due par le
+    salarié qui ne perçoit aucune rémunération en argent et reçoit seulement des avantages en nature.
+    Lu sur Légifrance le 4 novembre 2026.
+---
+salarié . rémunération . barème des avantages en nature:
+  titre: Barème des avantages en nature
+  description: Les valeurs forfaitaires que payroll-core applique à ce que l'employeur fournit.
+
+salarié . rémunération . barème des avantages en nature . en vigueur:
+  titre: Barème défini pour la période
+  valeur: date >= 01/01/2026
+
+salarié . rémunération . barème des avantages en nature . repas:
+  titre: Forfait d'un repas
+  description: Montant au 1er janvier 2026, 11 € pour une journée.
+  unité: €/repas
+  valeur: 5.50 €/repas
+
+salarié . rémunération . barème des avantages en nature . minimum garanti:
+  titre: Minimum garanti
+  description: |
+    Valeur d'un repas du personnel de la restauration et des casinos que l'employeur doit nourrir, et
+    du repas compté pour le SMIC.
+  unité: €/repas
+  variations:
+    - si: date >= 01/06/2026
+      alors: 4.35 €/repas
+    - sinon: 4.25 €/repas
+
+salarié . rémunération . barème des avantages en nature . logement:
+  titre: Logement
+
+salarié . rémunération . barème des avantages en nature . logement . abattement nécessité de service:
+  titre: Abattement du logement par nécessité absolue de service
+  unité: '%'
+  valeur: 30 %
+
+salarié . rémunération . barème des avantages en nature . logement . valeur journalière pour le SMIC:
+  titre: Valeur d'un jour de logement pour le SMIC
+  unité: €/jour
+  valeur: 0.02 €/jour
+
+salarié . rémunération . barème des avantages en nature . ntic:
+  titre: Forfait annuel des NTIC
+  description: Part du coût d'achat et de l'abonnement annuel, toutes taxes comprises.
+  unité: '%'
+  valeur: 10 %
+
+salarié . rémunération . barème des avantages en nature . véhicule:
+  titre: Véhicule
+
+salarié . rémunération . barème des avantages en nature . véhicule . dépenses réelles:
+  titre: Véhicule évalué sur les dépenses réellement engagées
+
+salarié . rémunération . barème des avantages en nature . véhicule . dépenses réelles . amortissement:
+  description: Part annuelle du coût d'achat d'un véhicule acheté, amorti sur cinq ans.
+  unité: '%'
+  valeur: 20 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . dépenses réelles . amortissement de plus de cinq ans:
+  unité: '%'
+  valeur: 10 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . dépenses réelles . abattement électrique:
+  description: Pour un véhicule 100 % électrique, respectant l'éco-score s'il est mis à disposition depuis le 1er février 2025.
+  unité: '%'
+  valeur: 50 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . dépenses réelles . plafond abattement électrique:
+  description: Valeur au 1er janvier 2026.
+  unité: €/an
+  valeur: 2026.30 €/an
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025:
+  titre: Véhicule mis à disposition jusqu'au 31 janvier 2025
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025 . acheté:
+  unité: '%'
+  valeur: 9 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025 . acheté de plus de cinq ans:
+  unité: '%'
+  valeur: 6 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025 . acheté avec carburant:
+  unité: '%'
+  valeur: 12 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025 . acheté de plus de cinq ans avec carburant:
+  unité: '%'
+  valeur: 9 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025 . loué:
+  unité: '%'
+  valeur: 30 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025 . loué avec carburant:
+  unité: '%'
+  valeur: 40 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025 . abattement électrique:
+  description: Pour un véhicule 100 % électrique mis à disposition à partir du 1er janvier 2020.
+  unité: '%'
+  valeur: 50 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . avant février 2025 . plafond abattement électrique:
+  description: Valeur au 1er janvier 2026.
+  unité: €/an
+  valeur: 2026.30 €/an
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025:
+  titre: Véhicule mis à disposition à partir du 1er février 2025
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025 . acheté:
+  unité: '%'
+  valeur: 15 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025 . acheté de plus de cinq ans:
+  unité: '%'
+  valeur: 10 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025 . acheté avec carburant:
+  unité: '%'
+  valeur: 20 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025 . acheté de plus de cinq ans avec carburant:
+  unité: '%'
+  valeur: 15 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025 . loué:
+  unité: '%'
+  valeur: 50 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025 . loué avec carburant:
+  unité: '%'
+  valeur: 67 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025 . abattement électrique:
+  description: Pour un véhicule 100 % électrique respectant l'éco-score, jusqu'au 31 décembre 2027.
+  unité: '%'
+  variations:
+    - si: date <= 31/12/2027
+      alors: 70 %
+    - sinon: 0 %
+
+salarié . rémunération . barème des avantages en nature . véhicule . depuis février 2025 . plafond abattement électrique:
+  description: Valeur au 1er janvier 2026.
+  unité: €/an
+  valeur: 4641.60 €/an

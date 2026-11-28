@@ -1,1 +1,17 @@
-["social"]
+[
+  "social",
+  "provident-rates",
+  "taxable-income",
+  "housing-benefit",
+  "paid-leave",
+  "absence",
+  "rtt",
+  "paid-absence",
+  "termination",
+  "value-sharing",
+  "personal-transport",
+  "mileage-allowance",
+  "benefits-in-kind",
+  "health-insurance",
+  "exemptions"
+]

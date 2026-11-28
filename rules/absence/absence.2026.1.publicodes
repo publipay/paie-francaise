@@ -1,0 +1,473 @@
+# Absences of the employee in the month, which modele-social does not have: the deduction of the
+# salary of the days of absence, a line of the payslip.
+#
+# Extension of modele-social. payroll-core sets the deduction (the salary of the days of absence,
+# in calendar days or in actual jours ouvrables or ouvrés, as the company chooses) and sets the
+# contract's salary (`salarié . contrat . salaire brut`) to the salary after the deduction, so that
+# the gross, the net social amount and the contributions computed on the contract's salary follow
+# it, while modele-social's rules that put another salary in context (the SMIC) are unchanged.
+# `salaire de base` adds the deduction back, and takes the employer's supplement out, for the base
+# salary line of the payslip.
+#
+# The unpaid leave, the unjustified absence, maternity, paternity and adoption are not paid by the
+# employer (the social security pays the daily allowances of the last three to the employee). The
+# sick leave and the work and commuting accidents give the legal salary maintenance (C. trav.
+# L1226-1 and D1226-1 to D1226-5, see salary-maintenance.ts): payroll-core sets the employer's
+# supplement (`indemnité complémentaire`), the salary the employee would have earned at 90 % or two
+# thirds less the daily allowances entered, which is part of the gross. payroll-core also reduces
+# the social security ceiling by the calendar days of absence without any pay from the employer and
+# prorates the SMIC of the general reduction by the salary paid over the salary of a full month.
+# Not modelled: an agreement's maintenance, the garantie de net.
+#
+# The subrogation (`subrogation`): for the reasons the company chooses, the employer pays the
+# social security's daily allowances through the payslip, less their CSG (6.2 %, of which 3.8 points
+# are deductible from income tax) and CRDS (0.5 %), without the 1.75 % abatement. payroll-core sets
+# their gross amount on the days the social security pays them (a sick leave from its fourth day,
+# an accident, maternity, paternity and adoption from their first day), and their taxable amount
+# (a sick leave's first 60 days, half of an accident's, all of maternity, paternity and adoption);
+# the taxable amount less its deductible CSG is added to the taxable net. They are outside the
+# gross and the contributions; the lines are deductions from the net pay (the allowances paid are
+# negative), so that the net pay and the net social amount include the allowances net of CSG and
+# CRDS. Not modelled in Mayotte.
+#
+# Paid leave: maternity, paternity and adoption count as effective work (C. trav. L3141-5, 2°), so
+# they acquire paid leave, and the salary of their days is part of the base of the tenth
+# (L3141-24 I, 3°: `assiette du dixième`, which payroll-core sets and adds to the month's base). The
+# unpaid leave and the unjustified absence do not: payroll-core counts a month in full while it
+# keeps 24 jours ouvrables of work (L3141-4), and otherwise by its jours ouvrables of work over 24.
+# The work accident (5°) and the commuting accident (assimilated by the Cour de cassation) count as
+# effective work; the sick leave (7°) acquires 2 jours ouvrables a month, 24 at most in a reference
+# period (L3141-5-1), and its salary counts at 80 % in the base of the tenth (L3141-24 I, 4°), the
+# employer's supplement already paid included.
+#
+# The carry-over (`report des congés`): the days of the previous reference period that a sick
+# leave or an accident prevented from taking in the leave taking period (taken as its days of sick
+# leave or accident counted as days of leave, within those not taken) are carried over when it
+# closes, instead of being lost, for 15 months from the information of the employee after the
+# return to work (L3141-19-1), taken as the payslip of the month of the return, or from the closing
+# when the contract has been suspended for a year by then (L3141-19-2); payroll-core keeps them in
+# the balances. The payslip of the month of the return gives the days of leave and the last day to
+# take them (L3141-19-3).
+#
+# The partial activity (`activité partielle`, C. trav. L5122-1): the hours not worked in the month
+# (`heures chômées`, entered by the month) are deducted at the contract's hourly salary, and the
+# employer pays for each hour within the legal or contractual working time (R5122-19) an hourly
+# indemnity of 60 % (R5122-18), 70 % under the long-term partial activity « rebond » (décret
+# n° 2025-338, article 17), of the hourly salary the employee would have earned (the base salary and
+# the seniority bonus of a full month over the contract's monthly hours), capped at 4.5 SMIC an hour;
+# for a part-time employee, at least the SMIC an hour, or the hourly salary when lower (R5122-18).
+# Its net amount is at most the usual net hourly pay, the company's indemnity above the legal one
+# (a rate of the same capped hourly salary) reduced first. This legal indemnity is a replacement income
+# (L5122-4): outside the gross and the contributions, with CSG at 6.2 % (3.8 points deductible) and
+# CRDS at 0.5 % after the 1.75 % abatement (CSS L136-8 II 1° a, L136-2 I 3°), and in Alsace-Moselle
+# the health contribution of the local scheme at 1.5 % (L131-2 2°, L242-13), which cannot bring the
+# month's net pay and indemnity below the SMIC (L136-1-2 II 4°, L131-2). The rate the company pays
+# above the legal one is a supplement subject to contributions like the salary (the derogation of
+# the LFSS for 2021, article 8 IV, ended with 2022): part of the gross. A full-time employee is
+# guaranteed the minimum monthly pay (L3232-1 to L3232-7): the net of the SMIC for the legal working
+# time, reduced by the days of absence and of the contract outside the month, paid as the
+# complementary allowance with the regime of the unemployment allowances (L3232-6), so without
+# contributions here, and below the SMIC without CSG. The indemnity and the allowance are paid with
+# the net pay, taxable (L5122-4), and part of the net social amount. payroll-core reduces the social
+# security ceiling by the hours not worked (BOSS, Assiette générale, § 1080), unless a supplement
+# is subject, and the SMIC of the general reduction by the salary paid. The hours count for the
+# acquisition of paid leave (R5122-11); the indemnity is not part of the base of the tenth. From
+# January 2023 (version of R5122-18 in force since then); not modelled in Mayotte, nor the
+# employer's allowance (R5122-12), the training hours at 100 % of the net, the variable pay
+# averaged over 12 months, the forfaits and the apprentices' special cases.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+kind: extension
+# modele-social versions this version has been checked with.
+modeleSocial:
+  - "11.1.0"
+sources:
+  - Code du travail, article L3242-1 (mensualisation, la rémunération mensuelle étant indépendante
+    du nombre de jours du mois, la retenue d'une absence est proportionnelle à sa durée).
+  - Code de la sécurité sociale, article R242-2, et BOSS, Assiette générale, § 850 (le plafond
+    n'est pas réduit pour une absence payée même partiellement), § 930 et § 940 (plafond réduit des
+    journées entières d'absence non rémunérée, comptées de date à date, repos et jours fériés
+    compris), cités par la fiche consigne DSN « Unité de mesure 40 » de net-entreprises,
+    https://www.net-entreprises.fr/media/documentation/dsn-rubrique-unite-de-mesure-valeur40.pdf
+  - Code de la sécurité sociale, article D241-7, et BOSS, Allègements généraux (SMIC de la réduction
+    générale au titre de la période de présence, corrigé du rapport entre la rémunération versée et
+    celle d'un mois complet),
+    https://boss.gouv.fr/portail/accueil/exonerations/allegements-generaux.html
+  - Code du travail, article L3141-4 (quatre semaines ou vingt-quatre jours de travail sont
+    assimilés à un mois de travail effectif), https://code.travail.gouv.fr/code-du-travail/l3141-4
+  - Code du travail, article L3141-5 dans sa version du 24 décembre 2025 (LEGIARTI000053153300 ;
+    congés de maternité, de paternité et d'accueil de l'enfant et d'adoption au 2°, accident du
+    travail ou maladie professionnelle au 5°, sans limite de durée),
+    https://code.travail.gouv.fr/code-du-travail/l3141-5
+  - Code du travail, article L3141-24 I, 3° (les périodes assimilées par L3141-4 et les 1° à 6° de
+    L3141-5 sont prises en compte dans la rémunération brute totale du dixième),
+    https://code.travail.gouv.fr/code-du-travail/l3141-24
+  - Code du travail, article L3141-24 I, 4° (périodes du 7° de L3141-5 dans la limite d'une prise
+    en compte à 80 % de la rémunération associée), et L3141-5-1 (deux jours ouvrables par mois,
+    vingt-quatre jours ouvrables au plus par période de référence),
+    https://code.travail.gouv.fr/code-du-travail/l3141-5-1
+  - Cour de cassation, chambre sociale, 3 juillet 2012, n° 08-44.834 (l'absence pour accident de
+    trajet est assimilée à l'absence pour accident du travail pour l'acquisition des congés).
+  - Code du travail, articles L3141-19-1 (période de report de quinze mois à compter de
+    l'information du salarié après la reprise), L3141-19-2 (report à compter de la fin de la période
+    de référence quand le contrat est suspendu depuis au moins un an) et L3141-19-3 (information
+    dans le mois qui suit la reprise, par tout moyen dont le bulletin de paie, du nombre de jours et
+    date jusqu'à laquelle ils peuvent être pris), https://code.travail.gouv.fr/code-du-travail/l3141-19-1
+  - Code du travail, article L1226-1 (indemnité complémentaire après une année d'ancienneté),
+    version du 27 juin 2026, https://code.travail.gouv.fr/code-du-travail/l1226-1
+  - Code du travail, articles D1226-1 (90 % de la rémunération brute que le salarié aurait perçue
+    pendant trente jours, deux tiers pendant les trente jours suivants), D1226-2 (dix jours de plus
+    par période entière de cinq ans d'ancienneté en sus de l'année requise, quatre-vingt-dix jours
+    au plus), D1226-3 (dès le premier jour pour un accident du travail ou une maladie
+    professionnelle, à l'exclusion des accidents de trajet, au-delà de sept jours d'absence sinon),
+    D1226-4 (indemnités déjà perçues durant les douze mois antérieurs) et D1226-5 (déduction des
+    allocations de la sécurité sociale), https://code.travail.gouv.fr/code-du-travail/d1226-1
+  - Code de la sécurité sociale, article L136-8 II 1° b (CSG au taux de 6,2 % sur les indemnités
+    journalières versées par les organismes de sécurité sociale ou, pour leur compte, par les
+    employeurs, à l'occasion de la maladie, de la maternité, de la paternité, de l'adoption et des
+    accidents du travail), version du 27 juin 2026,
+    https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006073189/LEGISCTA000006173099
+  - Code général des impôts, article 154 quinquies I (CSG déductible à hauteur de 3,8 points
+    lorsqu'elle est prélevée au taux de 6,2 %), version du 27 juin 2026,
+    https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006069577/LEGISCTA000006197369
+  - Ordonnance n° 96-50 du 24 janvier 1996, articles 14 (CRDS sur les revenus d'activité et de
+    remplacement) et 19 (taux de 0,5 %),
+    https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000041466982
+  - BOSS, Assiette générale, § 280 (les indemnités journalières versées par les organismes de
+    sécurité sociale ou pour leur compte par les employeurs sont exclues de l'abattement de 1,75 %),
+    https://boss.gouv.fr/portail/accueil/regles-dassujettissement/assiette-generale.html
+  - Code de la sécurité sociale, article L136-1-2 II (exclusions d'assiette des revenus de
+    remplacement, sans les indemnités journalières) et L131-2 (revenus de remplacement soumis à la
+    cotisation d'assurance maladie, dont celle du régime local d'Alsace-Moselle, L242-13, qui n'y
+    comprend pas les indemnités journalières).
+  - BOSS, Montant net social, question 13 bis (en cas de subrogation, les indemnités journalières
+    sont prises en compte dans le montant net social pour leur montant net des prélèvements sociaux)
+    et question 39 (affichage dans la rubrique « remboursements et déductions diverses »),
+    https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html
+  - Code de la sécurité sociale, articles R323-1 (indemnité journalière de maladie à partir du
+    quatrième jour de l'incapacité), version du 19 septembre 2026, L433-1 (journée de l'accident à
+    la charge de l'employeur, indemnité journalière à partir du premier jour qui suit l'arrêt) et
+    L411-2 (l'accident de trajet est un accident du travail).
+  - Code général des impôts, articles 80 quinquies (indemnités journalières imposables, sauf la
+    fraction exonérée des accidents du travail et les affections de longue durée) et 81, 8°.
+  - BOFiP, BOI-IR-PAS-20-10-10, § 80 à 110 (subrogation, indemnités de maladie retenues les
+    soixante premiers jours de l'arrêt, décomptés de date à date depuis son premier jour, délai de
+    carence compris, une prolongation sans reprise poursuivant le décompte ; moitié pour les
+    accidents du travail et les maladies professionnelles ; totalité pour la maternité et la
+    paternité, assiette égale au montant brut diminué de la CSG déductible),
+    https://bofip.impots.gouv.fr/bofip/11249-PGP.html/identifiant=BOI-IR-PAS-20-10-10-20200728
+  - Code du travail, articles L5122-1 (indemnité horaire versée par l'employeur, contrat suspendu
+    pendant les heures non travaillées), L5122-4 (l'indemnité légale est un revenu de remplacement,
+    CSG au taux du 1° du II de l'article L136-8 du code de la sécurité sociale, régime fiscal des
+    allocations de chômage), version du 25 octobre 2026,
+    https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006072050/LEGISCTA000006178128
+  - Code du travail, articles R5122-11 (heures indemnisées dans la limite de la durée légale ou
+    contractuelle ; totalité des heures chômées prise en compte pour l'acquisition des congés
+    payés), R5122-18 dans sa version du 1er janvier 2023 (60 % de la rémunération brute servant
+    d'assiette de l'indemnité de congés payés, ramenée à un montant horaire sur la base de la durée
+    légale ou contractuelle, dans la limite de 4,5 fois le taux horaire du SMIC ; indemnité nette au
+    plus égale à la rémunération nette horaire habituelle ; pour les salariés à temps partiel, taux
+    horaire au moins égal au taux horaire du SMIC, ou au taux horaire de rémunération lorsqu'il lui
+    est inférieur) et R5122-19 (heures indemnisables, différence entre la durée légale ou
+    contractuelle et les heures travaillées), version du 25 octobre 2026,
+    https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006072050/LEGISCTA000018494194
+  - Loi n° 2025-127 du 14 février 2025 de finances pour 2025, article 193 (activité partielle de
+    longue durée rebond, chapitre II du titre II du livre Ier de la cinquième partie du code du
+    travail applicable, VII), https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000051173257,
+    et décret n° 2025-338 du 14 avril 2025, article 17 (indemnité horaire de 70 %, dans la limite de
+    4,5 fois le taux horaire du SMIC), en vigueur depuis le 16 avril 2025,
+    https://www.legifrance.gouv.fr/loda/id/JORFTEXT000051465730
+  - Loi n° 2020-1576 du 14 décembre 2020 de financement de la sécurité sociale pour 2021, article 8
+    IV (indemnités complémentaires assujetties comme l'indemnité légale jusqu'à 3,15 SMIC, pour les
+    périodes d'emploi des années 2021 et 2022 seulement, par dérogation à l'article L136-1-1 du code
+    de la sécurité sociale sur les revenus d'activité),
+    https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000044626593
+  - Code de la sécurité sociale, articles L136-8 II 1° a (CSG au taux de 6,2 % sur les avantages du
+    2° de l'article L131-2), L136-2 I 3° (réduction de 1,75 % pour frais professionnels),
+    L136-1-2 II 4° (la contribution ne peut porter le montant cumulé de la rémunération d'activité et
+    de l'allocation en deçà du SMIC), version du 25 octobre 2026,
+    https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006073189/LEGISCTA000006156362
+  - Code de la sécurité sociale, article L131-2, 2° (cotisation d'assurance maladie sur les
+    allocations versées aux travailleurs privés d'emploi partiellement ou temporairement, sans
+    pouvoir porter leur montant net en deçà du SMIC), version du 1er septembre 2023,
+    https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006073189/LEGISCTA000006172468, et
+    L242-13 (régime local d'Alsace-Moselle), au taux de 1,5 % de modele-social 11.1.0.
+  - Code du travail, articles L3232-1 (rémunération mensuelle minimale des salariés dont l'horaire
+    est au moins égal à la durée légale), L3232-3 et L3232-4 (SMIC pour la durée légale, net des
+    cotisations ; réduite à due concurrence pour une suspension du contrat ou un contrat débuté ou
+    terminé dans le mois), L3232-5 à L3232-7 (allocation complémentaire à la charge de l'employeur,
+    régime social et fiscal des allocations de l'article L5428-1),
+    https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006072050/LEGISCTA000006178025
+  - BOSS, Assiette générale, § 1050 à 1080 (plafond réduit des heures d'activité partielle comme
+    pour un temps partiel, sauf indemnités complémentaires assujetties comme des revenus
+    d'activité), https://boss.gouv.fr/portail/accueil/regles-dassujettissement/assiette-generale.html
+  - BOSS, Montant net social (indemnités légales et complémentaires d'activité partielle comprises),
+    https://boss.gouv.fr/portail/accueil/bulletin-de-paie/montant-net-social.html
+---
+salarié . absences:
+  titre: Absences
+  description: Absences du salarié dans le mois.
+
+salarié . absences . retenue:
+  titre: Retenue pour absence
+  description: |
+    Salaire des jours d'absence du mois : pour chaque jour d'absence décompté, le salaire mensuel
+    divisé par le nombre de jours calendaires du mois, ou de jours ouvrables ou ouvrés du mois
+    selon la méthode de l'entreprise.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . indemnité complémentaire:
+  titre: Indemnité complémentaire de maintien de salaire
+  description: |
+    Complément de l'employeur aux indemnités journalières de la sécurité sociale pendant un arrêt
+    de travail pour maladie ou accident (maintien de salaire légal) : 90 % puis deux tiers de la
+    rémunération que le salarié aurait perçue, moins les indemnités journalières.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . salaire de base:
+  titre: Salaire de base
+  description: |
+    Salaire de base des jours d'emploi du mois, avant la retenue pour absence : le salaire du
+    contrat, réduit des retenues et augmenté des indemnités complémentaires, auquel les retenues
+    sont rajoutées et les indemnités complémentaires retirées.
+  unité: €/mois
+  valeur: >-
+    contrat . salaire brut + retenue + activité partielle . retenue - indemnité complémentaire -
+    activité partielle . indemnité complémentaire
+
+salarié . absences . absence:
+  titre: Absence
+  description: Retenue du salaire des jours d'absence.
+  unité: €/mois
+  valeur: (- retenue)
+
+salarié . absences . assiette du dixième:
+  titre: Absences assimilées dans l'assiette du dixième
+  description: |
+    Salaire des jours d'absence assimilés à du travail effectif pour les congés payés (congés de
+    maternité, de paternité et d'accueil de l'enfant, d'adoption, accidents du travail et de
+    trajet, et arrêts maladie à 80 %) : il est retenu sur le salaire du mois, mais compté dans la
+    rémunération brute totale de la période de référence, base de l'indemnité de congés payés selon
+    la règle du dixième, sous déduction de l'indemnité complémentaire déjà comprise dans le brut.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . report des congés:
+  titre: Report des congés après une maladie ou un accident
+  description: |
+    Les congés acquis que le salarié n'a pas pu prendre au cours de la période de prise des congés
+    en raison d'une maladie ou d'un accident sont reportés pendant quinze mois à compter de
+    l'information du salarié après sa reprise du travail, ou à compter de la fin de la période de
+    référence quand son contrat est suspendu depuis au moins un an à cette date. Le bulletin du mois
+    de la reprise indique le nombre de jours de congés et la date jusqu'à laquelle ils peuvent être
+    pris.
+  valeur: oui
+
+salarié . absences . subrogation:
+  titre: Subrogation
+  description: |
+    L'employeur verse au salarié, sur le bulletin de paie, les indemnités journalières de la
+    sécurité sociale des absences pour lesquelles il est subrogé, et les perçoit de la caisse.
+
+salarié . absences . subrogation . indemnités journalières:
+  titre: Indemnités journalières de sécurité sociale
+  description: |
+    Montant brut des indemnités journalières des jours du mois pour lesquels la sécurité sociale
+    les verse, avant la CSG et la CRDS.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . subrogation . indemnités journalières imposables:
+  titre: Indemnités journalières imposables
+  description: |
+    Part imposable du montant brut : les soixante premiers jours d'un arrêt maladie, la moitié
+    pour un accident du travail ou de trajet, la totalité pour la maternité, la paternité et
+    l'adoption.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . subrogation . versement:
+  titre: Indemnités journalières de sécurité sociale (subrogation)
+  description: Indemnités journalières brutes versées par l'employeur avec le salaire net.
+  unité: €/mois
+  valeur: (- indemnités journalières)
+
+salarié . absences . subrogation . CSG déductible:
+  titre: CSG déductible sur les indemnités journalières
+  description: |
+    CSG au taux de 6,2 % sur les indemnités journalières, sans abattement, dont 3,8 points sont
+    déductibles de l'impôt sur le revenu.
+  unité: €/mois
+  produit:
+    - indemnités journalières
+    - taux
+
+salarié . absences . subrogation . CSG déductible . taux:
+  valeur: 3.8%
+
+salarié . absences . subrogation . CSG non déductible et CRDS:
+  titre: CSG non déductible et CRDS sur les indemnités journalières
+  description: |
+    Part non déductible de la CSG (2,4 points) et CRDS (0,5 %) sur les indemnités journalières,
+    sans abattement.
+  unité: €/mois
+  produit:
+    - indemnités journalières
+    - taux
+
+salarié . absences . subrogation . CSG non déductible et CRDS . taux:
+  valeur: 2.4% + 0.5%
+
+salarié . absences . subrogation . net imposable:
+  titre: Indemnités journalières dans le net imposable
+  description: |
+    Montant imposable des indemnités journalières, diminué de la CSG déductible qui s'y rapporte :
+    ajouté au net imposable, base du prélèvement à la source.
+  unité: €/mois
+  produit:
+    - indemnités journalières imposables
+    - 1 - CSG déductible . taux
+
+salarié . absences . activité partielle:
+  titre: Activité partielle
+  description: |
+    Le salarié placé en activité partielle ne travaille pas certaines heures du mois : leur salaire
+    est retenu, et l'employeur lui verse une indemnité horaire.
+
+salarié . absences . activité partielle . dispositif:
+  titre: Dispositif d'activité partielle
+  description: |
+    Activité partielle de droit commun, ou activité partielle de longue durée rebond (accord
+    collectif validé ou document homologué, à partir du 16 avril 2025).
+  une possibilité:
+    - droit commun
+    - APLD rebond
+  par défaut: "'droit commun'"
+  avec:
+    droit commun:
+    APLD rebond:
+
+salarié . absences . activité partielle . taux légal:
+  titre: Taux de l'indemnité légale
+  description: |
+    Part de la rémunération horaire brute de référence versée par heure chômée indemnisable.
+  variations:
+    - si: dispositif = 'APLD rebond'
+      alors: 70%
+    - sinon: 60%
+
+salarié . absences . activité partielle . plafond horaire:
+  titre: Rémunération horaire maximale prise en compte
+  description: Quatre fois et demie le taux horaire du SMIC.
+  unité: €/heure
+  produit:
+    - 4.5
+    - SMIC . horaire
+
+salarié . absences . activité partielle . heures chômées:
+  titre: Heures chômées
+  description: Heures non travaillées du mois au titre de l'activité partielle.
+  unité: heure/mois
+  valeur: 0 heure/mois
+
+salarié . absences . activité partielle . retenue:
+  titre: Retenue pour activité partielle
+  description: Salaire des heures chômées, au taux horaire du contrat.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . activité partielle . absence:
+  titre: Absence pour activité partielle
+  description: Retenue du salaire des heures chômées.
+  unité: €/mois
+  valeur: (- retenue)
+
+salarié . absences . activité partielle . indemnité complémentaire:
+  titre: Indemnité complémentaire d'activité partielle
+  description: |
+    Part de l'indemnité versée par l'employeur au-delà de l'indemnité légale : soumise aux
+    cotisations et contributions comme le salaire, elle fait partie du brut.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . activité partielle . indemnité:
+  titre: Indemnité d'activité partielle
+  description: |
+    Indemnité légale des heures chômées indemnisables, revenu de remplacement versé avec le salaire
+    net, hors du brut et des cotisations.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . activité partielle . allocation complémentaire:
+  titre: Allocation complémentaire (rémunération mensuelle minimale)
+  description: |
+    Complément de l'employeur pour qu'un salarié à temps plein perçoive au moins la rémunération
+    mensuelle minimale, le SMIC net de la durée légale.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . activité partielle . versement:
+  titre: Indemnité d'activité partielle
+  description: Indemnité légale versée avec le salaire net.
+  unité: €/mois
+  valeur: (- indemnité)
+
+salarié . absences . activité partielle . versement allocation complémentaire:
+  titre: Allocation complémentaire (rémunération mensuelle minimale)
+  description: Allocation complémentaire versée avec le salaire net.
+  unité: €/mois
+  valeur: (- allocation complémentaire)
+
+salarié . absences . activité partielle . abattement:
+  titre: Abattement pour frais professionnels
+  description: Réduction de l'assiette de la CSG et de la CRDS.
+  valeur: 1.75%
+
+salarié . absences . activité partielle . CSG déductible:
+  titre: CSG déductible sur l'indemnité d'activité partielle
+  description: |
+    CSG au taux de 6,2 % sur 98,25 % de l'indemnité, dont 3,8 points sont déductibles de l'impôt
+    sur le revenu, sans réduire le net du mois en deçà du SMIC.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . activité partielle . CSG déductible . taux:
+  valeur: 3.8%
+
+salarié . absences . activité partielle . CSG non déductible et CRDS:
+  titre: CSG non déductible et CRDS sur l'indemnité d'activité partielle
+  description: |
+    Part non déductible de la CSG (2,4 points) et CRDS (0,5 %) sur 98,25 % de l'indemnité, sans
+    réduire le net du mois en deçà du SMIC.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . activité partielle . CSG non déductible et CRDS . taux CSG:
+  valeur: 2.4%
+
+salarié . absences . activité partielle . CSG non déductible et CRDS . taux CRDS:
+  valeur: 0.5%
+
+salarié . absences . activité partielle . cotisation maladie:
+  titre: Cotisation maladie Alsace-Moselle sur l'indemnité d'activité partielle
+  description: |
+    Cotisation du régime local d'Alsace-Moselle sur l'indemnité, sans réduire le net du mois en deçà
+    du SMIC.
+  unité: €/mois
+  valeur: 0 €/mois
+
+salarié . absences . activité partielle . cotisation maladie . taux:
+  valeur: 1.5%
+
+salarié . absences . activité partielle . net imposable:
+  titre: Indemnité d'activité partielle dans le net imposable
+  description: |
+    Indemnité et allocation complémentaire, imposables, diminuées de la CSG déductible : ajoutées au
+    net imposable, base du prélèvement à la source.
+  unité: €/mois
+  valeur: indemnité + allocation complémentaire - CSG déductible
