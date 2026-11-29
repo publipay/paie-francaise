@@ -7,10 +7,9 @@
 #
 # 2026.2 adds tranche C, from 4 to 8 social security ceilings, to tranches A and B of 2026.1.
 #
-# Extension of modele-social: its conventional contribution (`prévoyances . conventionnelle`)
-# is not applicable unless a collective agreement replaces it, and a situation value cannot
-# make it applicable. This layer replaces it when no agreement provides its own provident
-# contribution (payroll-core sets `prévoyances . saisie` to `non` in that case). The base is
+# The conventional contribution (`prévoyance . conventionnelle`) is the entered one when
+# `prévoyance . saisie` is active, and not applicable otherwise; an agreement that computes its
+# own provident contribution replaces it (payroll-core sets `saisie` to `non` in that case). The base is
 # the gross salary without provident contributions, like the executives' statutory rule,
 # because the usual gross base depends on the provident employer share.
 #
@@ -402,14 +401,23 @@ paie . cotisations . santé . prévoyance . conventionnelle:
     - part salarié
 paie . cotisations . santé . prévoyance . conventionnelle . part employeur:
   titre: part employeur
-  non applicable si: oui
+  description: |
+    La prévoyance saisie par tranche quand elle est active ; une convention collective qui
+    calcule sa propre prévoyance remplace cette règle.
+  applicable si: paie . cotisations . santé . prévoyance . saisie
+  valeur: paie . cotisations . santé . prévoyance . saisie . part employeur
 paie . cotisations . santé . prévoyance . conventionnelle . part salarié:
   titre: part salarié
-  non applicable si: oui
+  description: |
+    La prévoyance saisie par tranche quand elle est active ; une convention collective qui
+    calcule sa propre prévoyance remplace cette règle.
+  applicable si: paie . cotisations . santé . prévoyance . saisie
+  valeur: paie . cotisations . santé . prévoyance . saisie . part salarié
 paie . cotisations . santé . prévoyance . part employeur:
   titre: part employeur
   somme:
     - complémentaire santé . part employeur
+    - paie . complémentaire santé . versement santé
     - conventionnelle . part employeur
     - cadres
 paie . cotisations . santé . prévoyance . part employeur . non déductible socialement:
@@ -558,7 +566,6 @@ paie . cotisations . santé . prévoyance . saisie . part salarié:
     - cotisations . santé . prévoyance . saisie . tranche A . part salarié
     - cotisations . santé . prévoyance . saisie . tranche B . part salarié
     - cotisations . santé . prévoyance . saisie . tranche C . part salarié
-  remplace: cotisations . santé . prévoyance . conventionnelle . part salarié
 
 paie . cotisations . santé . prévoyance . saisie . part employeur:
   titre: Prévoyance saisie, part patronale
@@ -567,9 +574,9 @@ paie . cotisations . santé . prévoyance . saisie . part employeur:
     - cotisations . santé . prévoyance . saisie . tranche A . part employeur
     - cotisations . santé . prévoyance . saisie . tranche B . part employeur
     - cotisations . santé . prévoyance . saisie . tranche C . part employeur
-  remplace: cotisations . santé . prévoyance . conventionnelle . part employeur
 paie . cotisations . santé . complémentaire santé:
   titre: complémentaire garanties frais de santé obligatoire
+  non applicable si: paie . complémentaire santé . dispense
   cotisation:
     branche: maladie
 paie . cotisations . santé . complémentaire santé . part employeur:
@@ -616,6 +623,7 @@ paie . cotisations . total employeur:
     - retraite . APEC . part employeur
     - autres employeur
     - santé . prévoyance . incapacité invalidité décès . part employeur
+    - paie . complémentaire santé . couverture facultative . part employeur
   abattement: réductions . total employeur
 paie . cotisations . total salarié:
   titre: part salarié
@@ -630,6 +638,7 @@ paie . cotisations . total salarié:
     - CSG CRDS . sur revenus imposables non déductible
     - CSG CRDS . sur revenus non imposables
     - santé . prévoyance . incapacité invalidité décès . part salarié
+    - paie . complémentaire santé . couverture facultative . part salarié
   abattement: réductions . total salarié
 paie . cotisations . chômage:
   cotisation:
@@ -771,6 +780,7 @@ paie . cotisations . CSG CRDS . assiette de base:
   somme:
     - assiette abattue
     - santé . prévoyance . part employeur
+    - paie . complémentaire santé . couverture facultative . part employeur
   abattement: assiette heures supplémentaires et complémentaires défiscalisées
 paie . cotisations . CSG CRDS . assiette de base . assiette abattue:
   barème:
@@ -781,7 +791,14 @@ paie . cotisations . CSG CRDS . assiette de base . assiette abattue:
         plafond: 4
       - taux: 100%
 paie . cotisations . CSG CRDS . assiette de base . assiette avant abattement:
-  valeur: assiettes . cotisations . sans prévoyance
+  description: |
+    L'assiette des cotisations sans la prévoyance, avec la part de la prime de partage de la
+    valeur soumise à la CSG et à la CRDS, sans la part de l'indemnité de rupture dont elles sont
+    calculées sans abattement.
+  somme:
+    - assiettes . cotisations . sans prévoyance
+    - paie . partage de la valeur . prime . imposable
+  abattement: paie . rupture . indemnité . hors abattement CSG
 paie . cotisations . CSG CRDS . assiette revenu remplacements:
   privé: oui
   produit:
@@ -1131,20 +1148,20 @@ paie . cotisations . réductions . RGDU:
     Réduction générale dégressive unique: https://boss.gouv.fr/portail/accueil/exonerations/allegements-generaux.html
     Règles de cumul: https://www.legisocial.fr/actualites-sociales/2068-comment-declarer-les-cotisations-dallocations-familiales-si-lentreprise-beneficie-du-regime-jei.html#toc-regles-de-cumul
   produit:
-    - assiettes . cotisations
+    - paie . partage de la valeur . prime . assiette de la réduction générale
     - coefficient
   plafond: plafond avec application de la DFS
   non applicable si:
     une de ces conditions:
-      - assiettes . cotisations = 0
-      - assiettes . cotisations >= 3 * temps de travail . SMIC
+      - paie . partage de la valeur . prime . assiette de la réduction générale = 0
+      - paie . partage de la valeur . prime . assiette de la réduction générale >= 3 * temps de travail . SMIC
 paie . cotisations . réductions . RGDU . coefficient:
   produit:
     - somme:
         - Tmin
         - produit:
             - Tdelta
-            - (0.5 * (3 * temps de travail . SMIC / assiettes . cotisations - 1)) ** P
+            - (0.5 * (3 * temps de travail . SMIC / paie . partage de la valeur . prime . assiette de la réduction générale - 1)) ** P
     - coefficient de majoration
   plafond: Tmin + Tdelta
   unité: ""
@@ -1751,10 +1768,10 @@ paie . cotisations . réductions . heures supplémentaires:
     - part salarié
     - part employeur
 paie . cotisations . réductions . heures supplémentaires . part employeur:
-  applicable si: temps de travail . heures supplémentaires > 0
+  applicable si: paie . temps de travail . rtt . heures pour la déduction forfaitaire > 0
   titre: déduction forfaitaire pour heures supplémentaires
   produit:
-    - temps de travail . heures supplémentaires
+    - paie . temps de travail . rtt . heures pour la déduction forfaitaire
     - variations:
         - si: paie . employeur . effectif >= 20
           alors:
@@ -1775,10 +1792,10 @@ paie . cotisations . réductions . heures supplémentaires . part salarié:
   non applicable si:
     une de ces conditions:
       - assiettes . cotisations = 0
-      - salaire . heures supplémentaires = 0
+      - paie . temps de travail . rtt . heures supplémentaires = 0
   titre: réduction de cotisations heures supplémentaires
   produit:
-    - salaire . heures supplémentaires
+    - paie . temps de travail . rtt . heures supplémentaires
     - taux des cotisations réduites
   références:
     Réduction de cotisations salariales: https://www.urssaf.fr/accueil/employeur/beneficier-exonerations/exonerations-heures/reduction-cotisations-salariales.html

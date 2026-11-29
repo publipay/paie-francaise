@@ -44,11 +44,10 @@
 # The overtime hours replaced by a rest are not paid, so they have no overtime exemption (BOSS,
 # Exonérations heures supplémentaires et complémentaires, § 210 and 220), nor the indemnity.
 #
-# modele-social sums the gross salary and the net social amount from their elements, and the rule
-# layer `paid-leave` already replaces both; publicodes applies only one replacement of a rule, the
-# first by priority, without chaining them. The replacements here come first (priority 1) except
-# within `paie . congés payés`, so that `paie . assiettes . brut` in their own sums is the
-# paid leave's: the gross is the paid leave's gross plus the indemnity.
+# The indemnities and the buy-back are elements of the gross salary and of the net social amount
+# (`paie . assiettes . brut`, `paie . net . social`); the eligible buy-back is added to the overtime
+# pay where it has its exemptions (`rtt . heures supplémentaires`), to the overtime hours of the
+# employer deduction and to the working time of the general reduction's minimum wage.
 #
 # A released version never changes (see versions.lock.json): create a new version instead.
 # First document: metadata of the version. Second document: the publicodes rules.
@@ -90,7 +89,7 @@ paie . temps de travail . SMIC:
 
     Les heures supplémentaires et les heures complémentaires sont prises en
     compte sans tenir compte de la majoration.
-  formule: temps de travail * paramètres . SMIC . horaire
+  formule: paie . temps de travail . rtt . temps de travail pour le SMIC * paramètres . SMIC . horaire
   références:
     Détermination du SMIC: https://www.urssaf.fr/portail/home/employeur/beneficier-dune-exoneration/exonerations-generales/la-reduction-generale/le-calcul-de-la-reduction/etape-1--determination-du-coeffi/determination-du-smic-a-prendre.html
 paie . temps de travail . effectif:
@@ -176,40 +175,6 @@ paie . temps de travail . rtt . indemnité compensatrice:
     pris.
   unité: €/mois
   valeur: 0 €/mois
-
-paie . temps de travail . rtt . rémunération brute:
-  titre: Rémunération brute avec l'indemnité compensatrice de RTT
-  description: |
-    L'indemnité compensatrice de RTT et le rachat de jours de RTT sans les exonérations des heures
-    supplémentaires font partie du salaire brut, après les indemnités de congés payés ; le rachat
-    éligible en fait partie avec les heures supplémentaires.
-  remplace:
-    références à: paie . assiettes . brut
-    priorité: 1
-    sauf dans: paie . congés payés
-  unité: €/mois
-  somme:
-    - paie . assiettes . brut
-    - indemnité compensatrice
-    - rachat . non exonéré
-    - temps de travail . repos compensateur . indemnité
-
-paie . temps de travail . rtt . montant net social:
-  titre: Montant net social avec l'indemnité compensatrice de RTT
-  description: |
-    L'indemnité compensatrice de RTT et le rachat de jours de RTT sans les exonérations des heures
-    supplémentaires font partie du montant net social, que modele-social additionne à partir des
-    éléments du salaire brut.
-  remplace:
-    références à: paie . net . social
-    priorité: 1
-    sauf dans: paie . congés payés
-  unité: €/mois
-  somme:
-    - paie . net . social
-    - indemnité compensatrice
-    - rachat . non exonéré
-    - temps de travail . repos compensateur . indemnité
 
 paie . temps de travail . rtt . rachat:
   titre: Rachat de jours de RTT
@@ -312,16 +277,6 @@ paie . temps de travail . rtt . heures supplémentaires:
   description: |
     Le rachat éligible a les exonérations des heures supplémentaires : réduction de cotisations
     salariales, exonération d'impôt sur le revenu dans sa limite annuelle, assiette de la CSG.
-  # Only where modele-social sums the overtime pay: evaluated itself, or from an expression (the
-  # payslip's overtime line), it stays the overtime's.
-  remplace:
-    références à: paie . salaire . heures supplémentaires
-    dans:
-      - paie . assiettes . brut
-      - paie . net . social
-      - net . imposable . heures supplémentaires et complémentaires défiscalisées
-      - paie . cotisations . réductions . heures supplémentaires . part salarié
-      - paie . rupture . indemnités CDD . fin de contrat
   unité: €/mois
   somme:
     - paie . salaire . heures supplémentaires
@@ -329,9 +284,6 @@ paie . temps de travail . rtt . heures supplémentaires:
 
 paie . temps de travail . rtt . heures pour la déduction forfaitaire:
   titre: Heures supplémentaires de la déduction forfaitaire patronale avec le rachat de jours de RTT
-  remplace:
-    références à: paie . temps de travail . heures supplémentaires
-    dans: paie . cotisations . réductions . heures supplémentaires . part employeur
   unité: heure/mois
   somme:
     - paie . temps de travail . heures supplémentaires
@@ -339,9 +291,6 @@ paie . temps de travail . rtt . heures pour la déduction forfaitaire:
 
 paie . temps de travail . rtt . temps de travail pour le SMIC:
   titre: Temps de travail du SMIC de la réduction générale avec le rachat de jours de RTT
-  remplace:
-    références à: paie . temps de travail
-    dans: paie . temps de travail . SMIC
   unité: heure/mois
   somme:
     - paie . temps de travail

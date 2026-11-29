@@ -6,10 +6,10 @@
 # part-time employee.
 #
 # Extension of modele-social. A dispensed employee (C. séc. soc. L911-7 III, D911-2, R242-1-6)
-# has no health insurance contribution: `dispense` makes modele-social's `prévoyances . santé` not
-# applicable. The employer then pays the versement santé (L911-7-1, D911-7, D911-8) to an employee
-# whose contract lasts 3 months or less and who is dispensed for it, or to a part-time employee of
-# 15 hours a week or less when the company's accord or decision provides it (payroll-core sets
+# has no health insurance contribution: `paie . cotisations . santé . complémentaire santé` is not
+# applicable when `dispense` is set. The employer then pays the versement santé (L911-7-1, D911-7,
+# D911-8) to an employee whose contract lasts 3 months or less and who is dispensed for it, or to
+# a part-time employee of 15 hours a week or less when the company's accord or decision provides it (payroll-core sets
 # `droit`): the employer contribution the employee would have had (`contexte`), its flat part
 # prorated to the working time, at least the reference amount of the year (22,27 €, 7,44 € under
 # the Alsace-Moselle scheme, for 2026: BOSS § 850), times 105 % for a permanent contract and 125 %
@@ -53,7 +53,6 @@ paie . complémentaire santé . dispense:
     Le salarié est dispensé d'adhérer à la complémentaire santé de l'entreprise (C. séc. soc.
     L911-7, D911-2, R242-1-6) : il n'a pas de cotisation.
   par défaut: non
-  rend non applicable: paie . cotisations . santé . complémentaire santé
 
 paie . complémentaire santé . versement santé:
   titre: Versement santé
@@ -132,22 +131,6 @@ paie . complémentaire santé . versement santé . coefficient:
       alors: 125%
     - sinon: 105%
 
-paie . complémentaire santé . versement santé . régime social:
-  titre: Part de l'employeur et versement santé
-  description: |
-    Le versement santé suit le régime de la part de l'employeur (BOSS § 860) : il s'ajoute à
-    elle dans les limites d'exclusion de l'assiette, l'assiette de la CSG et de la CRDS, le
-    forfait social et le net imposable.
-  remplace:
-    références à: paie . cotisations . santé . complémentaire santé . part employeur
-    dans:
-      - cotisations . santé . prévoyance . part employeur
-      - net . imposable
-  unité: €/mois
-  somme:
-    - paie . cotisations . santé . complémentaire santé . part employeur
-    - paie . complémentaire santé . versement santé
-
 paie . complémentaire santé . prise en charge intégrale:
   titre: Prise en charge intégrale des temps partiels
   description: |
@@ -170,6 +153,9 @@ paie . complémentaire santé . prise en charge intégrale . cotisations salaria
 paie . complémentaire santé . prise en charge intégrale . taux employeur:
   titre: Part de l'employeur à 100 %
   applicable si: cotisations salariales >= 10% * paie . assiettes . brut
+  # The only replacement of the layer: the full share must win over the employer share that
+  # payroll-core enters for the company and over the agreements that replace it, which a formula
+  # of the rule itself could not.
   remplace:
     références à: paie . cotisations . santé . complémentaire santé . taux employeur
     sauf dans: paie . complémentaire santé
@@ -259,63 +245,3 @@ paie . complémentaire santé . couverture facultative . part employeur:
   somme:
     - conjoint . part employeur
     - enfants . part employeur
-
-paie . complémentaire santé . couverture facultative . cotisations salariales:
-  titre: Part salariale de la mutuelle et des couvertures facultatives
-  description: Les couvertures facultatives s'ajoutent aux cotisations salariales.
-  remplace:
-    références à: paie . cotisations . santé . complémentaire santé . part salarié
-    dans: paie . cotisations . total salarié
-  unité: €/mois
-  somme:
-    - paie . cotisations . santé . complémentaire santé . part salarié
-    - part salarié
-
-paie . complémentaire santé . couverture facultative . cotisations patronales:
-  titre: Part patronale de la mutuelle et des couvertures facultatives
-  description: Les couvertures facultatives s'ajoutent aux cotisations patronales.
-  remplace:
-    références à: paie . cotisations . santé . complémentaire santé . part employeur
-    dans: paie . cotisations . total employeur
-  unité: €/mois
-  somme:
-    - paie . cotisations . santé . complémentaire santé . part employeur
-    - part employeur
-
-paie . complémentaire santé . couverture facultative . assiette des cotisations:
-  titre: Part patronale réintégrée dans l'assiette des cotisations
-  description: |
-    La part patronale des couvertures facultatives ne bénéficie pas de l'exclusion d'assiette
-    (BOSS § 770) : elle s'ajoute à la prévoyance patronale réintégrée.
-  remplace:
-    références à: cotisations . santé . prévoyance . part employeur . non déductible socialement
-    dans: paie . assiettes . cotisations
-  unité: €/mois
-  somme:
-    - cotisations . santé . prévoyance . part employeur . non déductible socialement
-    - part employeur
-
-paie . complémentaire santé . couverture facultative . assiette CSG-CRDS:
-  titre: Part patronale dans l'assiette de la CSG et de la CRDS
-  description: Sans abattement, comme les autres contributions patronales de prévoyance.
-  remplace:
-    références à: cotisations . santé . prévoyance . part employeur
-    dans: paie . cotisations . CSG CRDS . assiette de base
-  unité: €/mois
-  somme:
-    - cotisations . santé . prévoyance . part employeur
-    - part employeur
-
-paie . complémentaire santé . couverture facultative . net imposable:
-  titre: Couvertures facultatives dans le net imposable
-  description: |
-    La part salariale n'est pas déductible et la part patronale est imposable (CGI art. 83
-    1° quater, BOI-RSA-BASE-30-10-20 § 230) : elles s'ajoutent au net du net imposable.
-  remplace:
-    références à: net
-    dans: net . imposable
-  unité: €/mois
-  somme:
-    - net
-    - part salarié
-    - part employeur

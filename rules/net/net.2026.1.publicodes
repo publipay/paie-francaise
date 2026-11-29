@@ -10,8 +10,6 @@
 # other than health costs (incapacity, disability, death) are deductible up to 5 % of the
 # social security ceiling plus 2 % of the gross salary, within 2 % of 8 ceilings: only the
 # excess is taxable. The employer share of the health insurance is taxable from the first euro.
-# Proposed upstream in the `impot-prevoyance-deductible` branch of the publipay/mon-entreprise
-# fork: stop using this layer with a modele-social release that includes the fix.
 #
 # A released version never changes (see versions.lock.json): create a new version instead.
 # First document: metadata of the version. Second document: the publicodes rules.
@@ -81,6 +79,7 @@ paie . net . imposable . heures supplémentaires et complémentaires défiscalis
   unité: €/mois
   somme:
     - salaire . heures supplémentaires
+    - paie . temps de travail . rtt . rachat . exonéré
     - salaire . heures complémentaires
   plafond: plafond annuel
   arrondi: oui
@@ -100,12 +99,22 @@ paie . net . imposable . heures supplémentaires et complémentaires défiscalis
   unité: €/an
   arrondi: oui
 paie . net . imposable . sans déductions:
-  description: Le net imposable avant les exonérations et déductions
+  titre: Net imposable avant les exonérations et déductions
+  description: |
+    Le net, avec la CSG et la CRDS non déductibles. La part patronale de la mutuelle et le
+    versement santé, qui suit son régime, sont imposables au premier euro ; la prévoyance ne
+    l'est qu'au-delà de la limite de déduction. La part salariale des couvertures facultatives
+    des ayants droit n'est pas déductible et leur part patronale est imposable (CGI art. 83
+    1° quater, BOI-RSA-BASE-30-10-20 § 230).
+  unité: €/mois
   somme:
     - net
-    - cotisations . CSG CRDS . non déductible
-    - cotisations . santé . prévoyance . part employeur
-    - cotisations . santé . prévoyance . part salarié . non déductible
+    - paie . complémentaire santé . couverture facultative . part salarié
+    - paie . complémentaire santé . couverture facultative . part employeur
+    - paie . cotisations . CSG CRDS . non déductible
+    - paie . cotisations . santé . complémentaire santé . part employeur
+    - paie . complémentaire santé . versement santé
+    - prévoyance déductible . excédent
 paie . net . imposable . prévoyance déductible:
   titre: Prévoyance déductible du net imposable
   description: |
@@ -132,6 +141,7 @@ paie . net . imposable . prévoyance déductible . plafond:
           - somme:
               - paie . assiettes . brut
               - paie . cotisations . santé . complémentaire santé . part employeur
+              - paie . complémentaire santé . versement santé
   plafond: 2% * 8 * paramètres . plafond sécurité sociale
 
 paie . net . imposable . prévoyance déductible . excédent:
@@ -142,18 +152,6 @@ paie . net . imposable . prévoyance déductible . excédent:
     prévoyance déductible - plafond
   plancher: 0 €/mois
 
-paie . net . imposable . avant déductions:
-  titre: Net imposable avant les exonérations et déductions
-  description: |
-    Remplace la règle de modele-social : seule la part patronale de la mutuelle est ajoutée
-    au premier euro, la prévoyance ne l'est qu'au-delà de la limite de déduction.
-  unité: €/mois
-  remplace: sans déductions
-  somme:
-    - net
-    - paie . cotisations . CSG CRDS . non déductible
-    - paie . cotisations . santé . complémentaire santé . part employeur
-    - prévoyance déductible . excédent
 paie . net . à payer:
   titre: Salaire net après impôt
   résumé: Le salaire net payé
@@ -182,10 +180,18 @@ paie . net . social:
     - contrat . salaire de base
     - avantages en nature . montant
     - salaire . primes
+    - paie . rupture . indemnité . soumise à cotisations
     - rupture . indemnités CDD
     - salaire . heures supplémentaires
+    - paie . temps de travail . rtt . rachat . exonéré
     - salaire . heures complémentaires
     - frais . non déductible
+    - paie . congés payés . complément du dixième
+    - paie . congés payés . indemnité compensatrice
+    - paie . congés payés . jours conventionnels non pris
+    - paie . temps de travail . rtt . indemnité compensatrice
+    - paie . temps de travail . rtt . rachat . non exonéré
+    - paie . temps de travail . repos compensateur . indemnité
   abattement:
     somme:
       - paie . cotisations . total salarié

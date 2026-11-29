@@ -25,10 +25,18 @@ paie . assiettes . brut:
     - contrat . salaire de base
     - avantages en nature . montant
     - salaire . primes
+    - paie . rupture . indemnité . soumise à cotisations
     - rupture . indemnités CDD
     - salaire . heures supplémentaires
+    - paie . temps de travail . rtt . rachat . exonéré
     - salaire . heures complémentaires
     - frais . non déductible
+    - paie . congés payés . complément du dixième
+    - paie . congés payés . indemnité compensatrice
+    - paie . congés payés . jours conventionnels non pris
+    - paie . temps de travail . rtt . indemnité compensatrice
+    - paie . temps de travail . rtt . rachat . non exonéré
+    - paie . temps de travail . repos compensateur . indemnité
 paie . assiettes . cotisations:
   description: |
     L'assiette des cotisations sociales est la base de calcul d'un grand nombre de
@@ -40,6 +48,7 @@ paie . assiettes . cotisations:
   somme:
     - sans prévoyance
     - cotisations . santé . prévoyance . part employeur . non déductible socialement
+    - paie . complémentaire santé . couverture facultative . part employeur
   unité: €/mois
 paie . assiettes . cotisations . sans prévoyance:
   description: L'assiette des cotisations avant la réintégration de la part non déductible de la prévoyance employeur. C'est elle qui sert de base au calcul des prévoyances proportionnelles au revenu.

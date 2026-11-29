@@ -76,24 +76,7 @@ paie . partage de la valeur . prime . assiette de la réduction générale:
   description: |
     La prime compte dans la rémunération de la réduction générale et de son coefficient, sans
     entrer dans l'assiette des cotisations.
-  remplace:
-    références à: paie . assiettes . cotisations
-    dans:
-      - paie . cotisations . réductions . RGDU
-      - paie . cotisations . réductions . RGDU . coefficient
   unité: €/mois
   somme:
     - paie . assiettes . cotisations
     - dans la réduction générale
-
-paie . partage de la valeur . prime . assiette CSG:
-  titre: Assiette de la CSG avant abattement, avec la prime de partage de la valeur
-  description: |
-    La part soumise à la CSG et à la CRDS s'ajoute à leur assiette, avec l'abattement de 1,75 %.
-  remplace:
-    références à: paie . assiettes . cotisations . sans prévoyance
-    dans: paie . rupture . assiette CSG avant abattement
-  unité: €/mois
-  somme:
-    - paie . assiettes . cotisations . sans prévoyance
-    - imposable

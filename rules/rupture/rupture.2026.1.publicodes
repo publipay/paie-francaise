@@ -13,9 +13,8 @@
 # - the part excluded from the contributions and from the CSG and CRDS, and the part excluded from
 #   the contributions only: paid with the net pay (`versement`, a deduction from the net pay,
 #   negative), outside the gross;
-# - the part subject to the contributions: in the gross, through modele-social's bonuses
-#   (`primes`, replaced in the gross and the net social amount only), so that every contribution
-#   applies to it; except for a voluntary retirement, it is taken out of modele-social's CSG and
+# - the part subject to the contributions: an element of the gross and of the net social amount,
+#   so that every contribution applies to it; except for a voluntary retirement, it is taken out of modele-social's CSG and
 #   CRDS base, whose 1.75 % abatement it does not have (CSS L136-1-1 III 5°).
 # The CSG and CRDS of the last two parts are computed here without abatement (`assiette CSG`): the
 # CSG at modele-social's rates of the activity income, deductible on the taxable part only (CGI 154
@@ -131,6 +130,7 @@ paie . rupture . indemnités CDD . fin de contrat:
         - avantages en nature . montant
         - salaire . primes
         - salaire . heures supplémentaires
+        - paie . temps de travail . rtt . rachat . exonéré
     - 10%
   références:
     Code du travail - Article L1243-8: https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006189459
@@ -236,29 +236,3 @@ paie . rupture . contribution patronale:
     payroll-core renseigne.
   unité: €/mois
   valeur: 0 €/mois
-
-paie . rupture . primes:
-  titre: Primes avec l'indemnité de rupture soumise à cotisations
-  description: |
-    La part de l'indemnité soumise aux cotisations fait partie du salaire brut et du montant net
-    social, comme les primes.
-  remplace:
-    références à: paie . salaire . primes
-    dans:
-      - paie . assiettes . brut
-      - paie . net . social
-  unité: €/mois
-  somme:
-    - paie . salaire . primes
-    - indemnité . soumise à cotisations
-
-paie . rupture . assiette CSG avant abattement:
-  titre: Assiette de la CSG avant abattement, sans l'indemnité de rupture
-  description: |
-    L'assiette de la CSG et de la CRDS de modele-social, avant son abattement, sans la part de
-    l'indemnité dont elles sont calculées ici.
-  remplace:
-    références à: paie . assiettes . cotisations . sans prévoyance
-    dans: paie . cotisations . CSG CRDS . assiette de base . assiette avant abattement
-  unité: €/mois
-  valeur: paie . assiettes . cotisations . sans prévoyance - indemnité . hors abattement CSG

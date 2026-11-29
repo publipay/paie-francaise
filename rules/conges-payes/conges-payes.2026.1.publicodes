@@ -20,8 +20,9 @@
 # over its months. Not modelled: the building and public works funds (payroll-core refuses a leave
 # for these agreements).
 #
-# The excess of the tenth and the compensatory indemnity are also added to the net social amount,
-# which modele-social sums from the elements of the gross rather than from the gross itself.
+# The excess of the tenth, the compensatory indemnity and the agreement's days not taken are
+# elements of the gross salary and of the net social amount (`paie . assiettes . brut`,
+# `paie . net . social`), which sum them like the other elements.
 #
 # The splitting days (jours de fractionnement, L3141-23, the supplementary rule that applies
 # without a collective or company agreement): payroll-core sets the days of the principal leave of
@@ -126,32 +127,6 @@ paie . congés payés . indemnité compensatrice . maintien de salaire:
     ouvrables (26) ou ouvrés (21,67) d'un mois, multipliés par les jours non pris.
   unité: €/mois
   valeur: 0 €/mois
-
-paie . congés payés . rémunération brute:
-  titre: Rémunération brute avec les indemnités de congés payés
-  description: |
-    Le complément du dixième, l'indemnité compensatrice de congés payés et l'indemnité des congés
-    conventionnels non pris font partie du salaire brut.
-  remplace: paie . assiettes . brut
-  unité: €/mois
-  somme:
-    - paie . assiettes . brut
-    - complément du dixième
-    - indemnité compensatrice
-    - jours conventionnels non pris
-
-paie . congés payés . montant net social:
-  titre: Montant net social avec les indemnités de congés payés
-  description: |
-    Le complément du dixième et l'indemnité compensatrice de congés payés font partie du montant
-    net social, que modele-social additionne à partir des éléments du salaire brut.
-  remplace: paie . net . social
-  unité: €/mois
-  somme:
-    - paie . net . social
-    - complément du dixième
-    - indemnité compensatrice
-    - jours conventionnels non pris
 
 paie . congés payés . fractionnement:
   titre: Jours de fractionnement
