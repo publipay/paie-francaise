@@ -3,9 +3,9 @@
 
 # Previously the rule layer value-sharing of payroll-core:
 # La prime de partage de la valeur : sa part exonérée de cotisations, versée avec le salaire net,
-# avec ou sans CSG, CRDS et impôt, le forfait social et la réduction générale. payroll-core répartit
-# la prime et renseigne ses parts ; la part au-delà de la limite d'exonération est une prime soumise
-# dans le salaire brut.
+# avec ou sans CSG, CRDS et impôt, le forfait social et la réduction générale. payroll-core renseigne
+# la prime, les primes déjà versées dans l'année et ses conditions ; la couche la répartit, et
+# payroll-core ajoute aux primes du salaire brut la part au-delà de la limite d'exonération.
 #
 # A released version never changes (see versions.lock.json): create a new version instead.
 # First document: metadata of the version. Second document: the publicodes rules.
@@ -22,19 +22,81 @@ paie . partage de la valeur:
   titre: Partage de la valeur
 paie . partage de la valeur . prime:
   titre: Prime de partage de la valeur
-  description: Prime que payroll-core répartit selon son régime.
+  description: |
+    Prime exonérée de cotisations dans une limite annuelle par salarié, au-delà soumise comme un
+    salaire (loi n° 2022-1158, article 1er), renseignée par payroll-core.
+  unité: €/mois
+  par défaut: 0 €/mois
+
+paie . partage de la valeur . prime . déjà versée dans l'année:
+  titre: Prime déjà versée dans l'année civile
+  description: Les primes de partage de la valeur des mois précédents de l'année, qui consomment la limite.
+  unité: €/mois
+  par défaut: 0 €/mois
+
+paie . partage de la valeur . prime . limite majorée:
+  titre: Limite d'exonération majorée
+  description: |
+    L'employeur est couvert par un accord d'intéressement ou de participation (non obligatoire) :
+    la limite est de 6 000 € au lieu de 3 000 € (V).
+  par défaut: non
+
+paie . partage de la valeur . prime . moins de trois SMIC:
+  titre: Rémunération inférieure à trois SMIC
+  description: La rémunération des douze mois précédents est inférieure à trois SMIC annuels (VI bis).
+  par défaut: non
+
+paie . partage de la valeur . prime . limite:
+  titre: Limite annuelle d'exonération de cotisations
+  description: Par salarié et par année civile (V), comparée à la prime versée dans le mois.
+  unité: €/mois
+  variations:
+    - si: limite majorée
+      alors: 6000 €/mois
+    - sinon: 3000 €/mois
+
+paie . partage de la valeur . prime . exonérée:
+  titre: Part exonérée de cotisations
+  description: Dans la limite de l'année, moins les primes déjà versées. Versée avec le salaire net.
+  unité: €/mois
+  valeur: prime
+  plafond:
+    valeur: limite - déjà versée dans l'année
+    plancher: 0 €/mois
+  arrondi: 2 décimales
+
+paie . partage de la valeur . prime . soumise:
+  titre: Part soumise comme un salaire
+  description: Au-delà de la limite d'exonération, dans le salaire brut.
+  unité: €/mois
+  valeur: prime - exonérée
+  arrondi: 2 décimales
+
+paie . partage de la valeur . prime . exonérée d'impôt:
+  titre: Part exonérée aussi de CSG, de CRDS et d'impôt
+  description: |
+    Jusqu'au 31 décembre 2026, dans les entreprises de moins de 50 salariés, pour les salariés dont
+    la rémunération est inférieure à trois SMIC (VI bis).
+  toutes ces conditions:
+    - paie . date < 01/01/2027
+    - paie . employeur . effectif < 50
+    - moins de trois SMIC
 
 paie . partage de la valeur . prime . non imposable:
   titre: Part exonérée de cotisations, de CSG, de CRDS et d'impôt
-  description: Renseignée par payroll-core, du 1er janvier 2024 au 31 décembre 2026.
   unité: €/mois
-  valeur: 0 €/mois
+  variations:
+    - si: exonérée d'impôt
+      alors: exonérée
+    - sinon: 0 €/mois
 
 paie . partage de la valeur . prime . imposable:
   titre: Part exonérée de cotisations, soumise à la CSG, à la CRDS et à l'impôt
-  description: Renseignée par payroll-core.
   unité: €/mois
-  valeur: 0 €/mois
+  variations:
+    - si: exonérée d'impôt
+      alors: 0 €/mois
+    - sinon: exonérée
 
 paie . partage de la valeur . prime . versement non imposable:
   titre: Prime de partage de la valeur

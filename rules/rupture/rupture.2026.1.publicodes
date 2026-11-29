@@ -5,28 +5,26 @@
 # The end of the employment contract, which modele-social does not have: the indemnities of a
 # dismissal, a conventional termination and a retirement.
 #
-# Extension of modele-social. payroll-core computes, on the payslip of the month the contract
-# ends, the indemnity paid (the legal one by default, or the amount entered: C. trav. L1234-9 and
-# R1234-2 for a dismissal, L1237-13 for a conventional termination, L1237-7 for a retirement at the
-# employer's initiative, D1237-1 for a voluntary retirement; see termination.ts) and splits it
-# (BOSS, Indemnités de rupture):
+# Extension of modele-social. On the payslip of the month the contract ends, payroll-core sets the
+# reason (`motif`), the seniority without the suspensions that do not count, the salary of
+# reference, the agreement's indemnity and the amount paid when it is entered. The layer computes
+# the legal notice of a dismissal (C. trav. L1234-1), the legal indemnity (L1234-9 and R1234-2 for a
+# dismissal, L1237-13 for a conventional termination, L1237-7 for a retirement at the employer's
+# initiative, D1237-1 for a voluntary retirement), and splits the indemnity paid, by default the
+# more favourable of the legal and the agreement's (BOSS, Indemnités de rupture):
 # - the part excluded from the contributions and from the CSG and CRDS, and the part excluded from
 #   the contributions only: paid with the net pay (`versement`, a deduction from the net pay,
 #   negative), outside the gross;
 # - the part subject to the contributions: an element of the gross and of the net social amount,
-#   so that every contribution applies to it; except for a voluntary retirement, it is taken out of modele-social's CSG and
-#   CRDS base, whose 1.75 % abatement it does not have (CSS L136-1-1 III 5°).
+#   so that every contribution applies to it; except for a voluntary retirement, it is taken out of
+#   the CSG and CRDS base, whose 1.75 % abatement it does not have (CSS L136-1-1 III 5°).
 # The CSG and CRDS of the last two parts are computed here without abatement (`assiette CSG`): the
-# CSG at modele-social's rates of the activity income, deductible on the taxable part only (CGI 154
-# quinquies), whose base payroll-core sets (`assiette CSG imposable`). The taxable net gets the
-# taxable part of the indemnity (CGI 80 duodecies) less its deductible CSG and contributions,
-# instead of the subject part already in the gross and its contributions (`net imposable`, which
-# payroll-core sets). The employer's contribution of 40 % on the part
-# excluded from the contributions of a conventional termination or a retirement at the employer's
-# initiative (CSS L137-12) is set by payroll-core. The forfait social is not due (L137-15 3°).
-#
-# Version 2026.2: the conventional termination, the retirements, the amount entered and the part
-# subject to contributions; version 2026.1 had the legal dismissal indemnity within two ceilings.
+# CSG at the rates of the activity income, deductible on the taxable part only (CGI 154
+# quinquies). The taxable net gets the taxable part of the indemnity (CGI 80 duodecies) less its
+# deductible CSG and contributions, instead of the subject part already in the gross and its
+# contributions (`net imposable`, which payroll-core sets). The employer's contribution of 40 % on
+# the part excluded from the contributions of a conventional termination or a retirement at the
+# employer's initiative (CSS L137-12) is computed here. The forfait social is not due (L137-15 3°).
 #
 # A released version never changes (see versions.lock.json): create a new version instead.
 # First document: metadata of the version. Second document: the publicodes rules.
@@ -34,6 +32,7 @@
 validFrom: 2020-01-01
 sources:
   - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+  - Code du travail, article L1234-1 (préavis de licenciement sans faute grave d'un mois à partir de six mois d'ancienneté, de deux mois à partir de deux ans ; en deçà, celui de la convention ou des usages).
   - Code du travail, articles L1237-13 (LEGIARTI000019071182 ; indemnité spécifique de rupture conventionnelle au moins égale à l'indemnité de L1234-9) et D1237-1 (LEGIARTI000018537484 ; indemnité de départ en retraite d'un demi-mois après dix ans d'ancienneté, un mois après quinze, un mois et demi après vingt, deux mois après trente), lus sur Légifrance le 28 octobre 2026.
   - "Code de la sécurité sociale, article L137-12 (LEGIARTI000053282399, version du 31 décembre 2025 : contribution patronale de 40 % sur la part exclue de l'assiette des cotisations des indemnités de mise à la retraite et de rupture conventionnelle), et code général des impôts, article 80 duodecies (LEGIARTI000051200373 : fractions non imposables des indemnités de licenciement, de mise à la retraite, dans la limite de cinq plafonds, et de rupture conventionnelle, imposable pour un salarié en droit de bénéficier d'une pension de retraite), lus sur Légifrance le 28 octobre 2026."
   - "BOSS, Indemnités de rupture, § 840 à § 1030 (rupture conventionnelle individuelle : montant minimal, exonération de cotisations dans la limite de deux PASS indépendamment de l'impôt, CSG et CRDS sans abattement au-delà du montant légal ou conventionnel, contribution patronale de 40 % pour les ruptures dont le terme est postérieur au 1er janvier 2026) et § 1540 à § 1660 (départ volontaire à la retraite soumis dans les conditions de droit commun ; mise à la retraite : exonérations et contribution patronale), https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/indemnites-de-rupture.html"
@@ -136,17 +135,222 @@ paie . rupture . indemnités CDD . fin de contrat:
     Code du travail - Article L1243-8: https://www.legifrance.gouv.fr/codes/id/LEGISCTA000006189459
     service-public.fr: https://www.service-public.fr/particuliers/vosdroits/F40
 
+paie . rupture . motif:
+  titre: Motif de la rupture du contrat
+  description: |
+    Le motif d'une rupture qui ouvre droit à une indemnité légale, renseigné par payroll-core
+    sur le bulletin du mois de la fin du contrat.
+  une possibilité:
+    - aucun
+    - licenciement
+    - licenciement économique
+    - rupture conventionnelle
+    - mise à la retraite
+    - départ volontaire à la retraite
+  par défaut: "'aucun'"
+paie . rupture . motif . aucun:
+  titre: Aucun motif indemnisé
+paie . rupture . motif . licenciement:
+  titre: Licenciement pour motif personnel
+paie . rupture . motif . licenciement économique:
+  titre: Licenciement pour motif économique
+paie . rupture . motif . rupture conventionnelle:
+  titre: Rupture conventionnelle
+paie . rupture . motif . mise à la retraite:
+  titre: Mise à la retraite à l'initiative de l'employeur
+paie . rupture . motif . départ volontaire à la retraite:
+  titre: Départ volontaire à la retraite
+
+paie . rupture . ancienneté:
+  titre: Ancienneté à la fin du contrat
+  description: |
+    Mois complets d'ancienneté à la fin du contrat, sans les périodes de suspension qui n'y
+    comptent pas (L1234-8, L1234-11), renseignés par payroll-core.
+  unité: mois
+  par défaut: 0 mois
+
+paie . rupture . ancienneté . années:
+  unité: an
+  valeur: ancienneté
+
+paie . rupture . salaire de référence:
+  titre: Salaire de référence
+  description: |
+    Le plus favorable de la moyenne des douze derniers mois et du tiers des trois derniers
+    (R1234-4), renseigné par payroll-core.
+  unité: €/mois
+  par défaut: 0 €/mois
+
+paie . rupture . préavis légal:
+  titre: Préavis légal de licenciement
+  description: |
+    Un mois à partir de six mois d'ancienneté, deux mois à partir de deux ans, pour un
+    licenciement sans faute grave ; en deçà, celui de la convention ou des usages (L1234-1).
+  applicable si:
+    une de ces conditions:
+      - motif = 'licenciement'
+      - motif = 'licenciement économique'
+  non applicable si: ancienneté < 6 mois
+  unité: mois
+  variations:
+    - si: ancienneté < 24 mois
+      alors: 1 mois
+    - sinon: 2 mois
+
+paie . rupture . indemnité légale:
+  titre: Indemnité légale de rupture
+  description: |
+    L'indemnité légale de licenciement à partir de 8 mois d'ancienneté pour un licenciement ou une
+    mise à la retraite (L1234-9, L1237-7), à toute ancienneté pour une rupture conventionnelle
+    (L1237-13) ; pour un départ volontaire à la retraite, un demi-mois de salaire après dix ans,
+    un mois après quinze, un mois et demi après vingt, deux mois après trente (D1237-1).
+  unité: €/mois
+  variations:
+    - si: motif = 'rupture conventionnelle'
+      alors: licenciement
+    - si: motif = 'départ volontaire à la retraite'
+      alors:
+        produit:
+          - salaire de référence
+          - variations:
+              - si: ancienneté . années >= 30 an
+                alors: 2
+              - si: ancienneté . années >= 20 an
+                alors: 1.5
+              - si: ancienneté . années >= 15 an
+                alors: 1
+              - si: ancienneté . années >= 10 an
+                alors: 0.5
+              - sinon: 0
+    - si:
+        toutes ces conditions:
+          - motif != 'aucun'
+          - ancienneté >= 8 mois
+      alors: licenciement
+    - sinon: 0 €/mois
+  arrondi: 2 décimales
+
+paie . rupture . indemnité légale . licenciement:
+  titre: Indemnité légale de licenciement
+  description: |
+    Un quart de mois du salaire de référence par année d'ancienneté jusqu'à dix ans, un tiers par
+    année au-delà (R1234-2), l'année incomplète au prorata de ses mois complets (R1234-1).
+  unité: €/mois
+  produit:
+    - salaire de référence
+    - somme:
+        - valeur: ancienneté . années / 4
+          plafond: 10 an / 4
+        - valeur: (ancienneté . années - 10 an) / 3
+          plancher: 0 an
+    - 1 /an
+
+paie . rupture . indemnité conventionnelle:
+  titre: Indemnité conventionnelle de rupture
+  description: |
+    L'indemnité que prévoit la convention collective pour le motif, saisie ou calculée de ses
+    règles par payroll-core.
+  unité: €/mois
+  par défaut: 0 €/mois
+
+paie . rupture . salaire brut de l'année précédente:
+  titre: Rémunération brute de l'année civile précédente
+  description: |
+    Rémunération annuelle brute de l'année civile qui précède la rupture, comparée à l'indemnité
+    versée dans le mois, renseignée par payroll-core.
+  unité: €/mois
+  par défaut: 0 €/mois
+
+paie . rupture . droit à une pension:
+  titre: Salarié en droit de bénéficier d'une pension de retraite
+  description: |
+    L'indemnité de rupture conventionnelle de ce salarié est imposable (CGI 80 duodecies).
+  par défaut: non
+
+paie . rupture . plafond annuel:
+  titre: Plafond annuel de la sécurité sociale
+  description: Le plafond de l'année du versement, comparé à l'indemnité versée dans le mois.
+  unité: €/mois
+  valeur: paie . paramètres . plafond sécurité sociale * 12
+
 paie . rupture . indemnité:
   titre: Indemnité de rupture
-  description: Indemnité versée à la fin du contrat, que payroll-core répartit selon son régime.
+  description: |
+    Indemnité versée à la fin du contrat, répartie selon son régime (BOSS, Indemnités de
+    rupture, § 30 à § 100, § 300 à § 380, § 940 à § 1000, § 1560, § 1640 à § 1660).
+  unité: €/mois
+  par défaut: prévue
+  arrondi: 2 décimales
+
+paie . rupture . indemnité . prévue:
+  titre: Indemnité prévue par la loi ou la convention
+  description: La plus élevée de l'indemnité légale et de l'indemnité conventionnelle.
+  unité: €/mois
+  valeur: indemnité légale
+  plancher: indemnité conventionnelle
+
+paie . rupture . indemnité . soumise en totalité:
+  titre: Indemnité soumise en totalité
+  description: |
+    L'indemnité de départ volontaire à la retraite, et une indemnité de plus de dix plafonds
+    annuels, sont soumises en totalité comme un salaire.
+  une de ces conditions:
+    - motif = 'départ volontaire à la retraite'
+    - indemnité > 10 * plafond annuel
+
+paie . rupture . indemnité . limite d'exonération:
+  titre: Limite d'exonération
+  description: |
+    La plus élevée du montant prévu par la loi ou la convention et de la plus élevée du double de
+    la rémunération brute de l'année précédente et de la moitié de l'indemnité, celles-ci dans la
+    limite de six plafonds annuels (cinq pour une mise à la retraite), sans dépasser l'indemnité.
+  unité: €/mois
+  variations:
+    - si: soumise en totalité
+      alors: 0 €/mois
+    - sinon:
+        valeur:
+          valeur:
+            valeur:
+              valeur: 2 * salaire brut de l'année précédente
+              plancher: indemnité / 2
+            plafond:
+              variations:
+                - si: motif = 'mise à la retraite'
+                  alors: 5 * plafond annuel
+                - sinon: 6 * plafond annuel
+          plancher: prévue
+        plafond: indemnité
+
+paie . rupture . indemnité . non imposable:
+  titre: Part non imposable de l'indemnité de rupture
+  description: |
+    La limite d'exonération (CGI 80 duodecies), aucune pour la rupture conventionnelle d'un
+    salarié en droit de bénéficier d'une pension de retraite.
+  unité: €/mois
+  variations:
+    - si:
+        toutes ces conditions:
+          - motif = 'rupture conventionnelle'
+          - droit à une pension
+      alors: 0 €/mois
+    - sinon: limite d'exonération
+  arrondi: 2 décimales
 
 paie . rupture . indemnité . non soumise à cotisations:
   titre: Indemnité de rupture non soumise à cotisations
   description: |
-    Part exclue de l'assiette des cotisations, que payroll-core renseigne : versée avec le salaire
-    net, hors du salaire brut.
+    Part exclue de l'assiette des cotisations, versée avec le salaire net, hors du salaire brut
+    (CSS L242-1) : la part non imposable dans la limite de deux plafonds annuels ; pour une
+    rupture conventionnelle, la limite d'exonération dans les mêmes limites, imposable ou non.
   unité: €/mois
-  valeur: 0 €/mois
+  valeur:
+    variations:
+      - si: motif = 'rupture conventionnelle'
+        alors: limite d'exonération
+      - sinon: non imposable
+  plafond: 2 * plafond annuel
+  arrondi: 2 décimales
 
 paie . rupture . indemnité . versement:
   titre: Indemnité de rupture (non soumise à cotisations)
@@ -156,42 +360,62 @@ paie . rupture . indemnité . versement:
 
 paie . rupture . indemnité . soumise à cotisations:
   titre: Indemnité de rupture soumise à cotisations
-  description: |
-    Part soumise aux cotisations, que payroll-core renseigne : elle fait partie du salaire brut.
+  description: Part soumise aux cotisations, qui fait partie du salaire brut.
   unité: €/mois
-  valeur: 0 €/mois
+  valeur: indemnité - non soumise à cotisations
+
+paie . rupture . indemnité . exclue de la CSG:
+  titre: Part exclue de la CSG et de la CRDS
+  description: |
+    Dans la limite du montant prévu par la loi ou la convention et de la part exclue des
+    cotisations (CSS L136-1-1 III 5°).
+  unité: €/mois
+  valeur: prévue
+  plafond: non soumise à cotisations
+  arrondi: 2 décimales
 
 paie . rupture . indemnité . hors abattement CSG:
   titre: Part soumise à cotisations hors de l'assiette abattue de la CSG
   description: |
     Part soumise aux cotisations dont la CSG et la CRDS sont calculées ici sans abattement, retirée
-    de l'assiette de modele-social ; nulle pour un départ volontaire à la retraite, soumis dans les
-    conditions de droit commun. Renseignée par payroll-core.
+    de l'assiette des cotisations ; nulle pour un départ volontaire à la retraite, soumis dans les
+    conditions de droit commun.
   unité: €/mois
-  valeur: 0 €/mois
+  variations:
+    - si: motif = 'départ volontaire à la retraite'
+      alors: 0 €/mois
+    - sinon: soumise à cotisations
 
 paie . rupture . indemnité . assiette CSG:
   titre: Assiette de la CSG et de la CRDS de l'indemnité de rupture
   description: |
     Part de l'indemnité soumise à la CSG et à la CRDS sans abattement : au-delà de la part qui en
-    est exclue. Renseignée par payroll-core.
+    est exclue.
   unité: €/mois
-  valeur: 0 €/mois
+  variations:
+    - si: motif = 'départ volontaire à la retraite'
+      alors: 0 €/mois
+    - sinon: indemnité - exclue de la CSG
+  arrondi: 2 décimales
+
+paie . rupture . indemnité . imposable:
+  titre: Part imposable de l'indemnité de rupture
+  description: Fraction imposable de l'indemnité (CGI 80 duodecies).
+  unité: €/mois
+  variations:
+    - si: motif = 'départ volontaire à la retraite'
+      alors: 0 €/mois
+    - sinon: indemnité - non imposable
+  arrondi: 2 décimales
 
 paie . rupture . indemnité . assiette CSG imposable:
   titre: Part imposable de l'assiette de la CSG
   description: |
     Part de l'assiette de la CSG qui est imposable, seule à ouvrir droit à la CSG déductible.
-    Renseignée par payroll-core.
   unité: €/mois
-  valeur: 0 €/mois
-
-paie . rupture . indemnité . imposable:
-  titre: Part imposable de l'indemnité de rupture
-  description: |
-    Fraction imposable de l'indemnité (CGI 80 duodecies), que payroll-core renseigne.
-  unité: €/mois
-  valeur: 0 €/mois
+  valeur: imposable
+  plafond: assiette CSG
+  arrondi: 2 décimales
 
 paie . rupture . indemnité . CSG déductible:
   titre: CSG déductible sur l'indemnité de rupture
@@ -232,7 +456,19 @@ paie . rupture . indemnité . net imposable:
 paie . rupture . contribution patronale:
   titre: Contribution patronale sur les indemnités de rupture conventionnelle et de mise à la retraite
   description: |
-    Contribution de 40 % sur la part exclue de l'assiette des cotisations (CSS L137-12), que
-    payroll-core renseigne.
+    Contribution de 40 % sur la part exclue de l'assiette des cotisations (CSS L137-12).
   unité: €/mois
-  valeur: 0 €/mois
+  variations:
+    - si:
+        une de ces conditions:
+          - motif = 'rupture conventionnelle'
+          - motif = 'mise à la retraite'
+      alors:
+        produit:
+          - indemnité . non soumise à cotisations
+          - taux
+    - sinon: 0 €/mois
+  arrondi: 2 décimales
+
+paie . rupture . contribution patronale . taux:
+  valeur: 40%
