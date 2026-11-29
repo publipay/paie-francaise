@@ -332,6 +332,77 @@ paie . frais . transport personnel:
   titre: Frais de transport personnels
   description: Prise en charge par l'employeur, que payroll-core répartit selon les limites annuelles.
 
+paie . frais . transport personnel . limites:
+  titre: Limites annuelles d'exonération des frais de transport personnels
+  description: |
+    Les limites de l'exonération de cotisations, relevées pour les sommes versées en 2026, et
+    celles de l'impôt sur le revenu (CGI 81, 19° ter b), appliquées par payroll-core aux montants
+    cumulés de l'année.
+
+paie . frais . transport personnel . limites . cotisations:
+  titre: Limites de l'exonération de cotisations
+
+paie . frais . transport personnel . limites . cotisations . globale:
+  titre: Limite globale
+  description: |
+    Carburant, alimentation et forfait mobilités durables ensemble : 600 € par an, 1 000 € pour les sommes versées en 2026.
+  unité: €/an
+  variations:
+    - si:
+        toutes ces conditions:
+          - date >= 01/2026
+          - date < 01/2027
+      alors: 1000 €/an
+    - sinon: 600 €/an
+
+paie . frais . transport personnel . limites . cotisations . carburant:
+  titre: Limite du carburant
+  description: 300 € par an, 1 000 € pour les sommes versées en 2026.
+  unité: €/an
+  variations:
+    - si:
+        toutes ces conditions:
+          - date >= 01/2026
+          - date < 01/2027
+      alors: 1000 €/an
+    - sinon: 300 €/an
+
+paie . frais . transport personnel . limites . cotisations . avec abonnement:
+  titre: Limite avec un abonnement de transport public
+  description: |
+    Le forfait mobilités durables et l'abonnement ensemble, ou l'avantage de l'abonnement s'il est plus élevé : 900 € par an, 1 000 € pour les sommes versées en 2026.
+  unité: €/an
+  variations:
+    - si:
+        toutes ces conditions:
+          - date >= 01/2026
+          - date < 01/2027
+      alors: 1000 €/an
+    - sinon: 900 €/an
+
+paie . frais . transport personnel . limites . cotisations . carburant avec abonnement:
+  titre: Carburant et alimentation exonérés avec un abonnement
+  description: L'interdiction de cumul avec l'abonnement est suspendue pour les sommes versées en 2026.
+  toutes ces conditions:
+    - date >= 01/2026
+    - date < 01/2027
+
+paie . frais . transport personnel . limites . impôt:
+  titre: Limites de l'exonération d'impôt sur le revenu
+  description: CGI 81, 19° ter b, sans le relèvement de 2026.
+
+paie . frais . transport personnel . limites . impôt . globale:
+  unité: €/an
+  valeur: 600 €/an
+
+paie . frais . transport personnel . limites . impôt . carburant:
+  unité: €/an
+  valeur: 300 €/an
+
+paie . frais . transport personnel . limites . impôt . avec abonnement:
+  unité: €/an
+  valeur: 900 €/an
+
 paie . frais . transport personnel . carburant:
   titre: Prise en charge des frais de carburant
   description: Part exonérée, versée avec le salaire net, que payroll-core renseigne.
