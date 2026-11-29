@@ -43,6 +43,7 @@
 
 validFrom: 2020-01-01
 sources:
+  - Code du travail, articles L3141-4 (quatre semaines ou vingt-quatre jours de travail équivalent à un mois de travail effectif), L3141-5-1 (deux jours ouvrables par mois d'arrêt pour maladie non professionnelle, vingt-quatre jours au plus par période), L3141-19-1 (report de quinze mois des congés qu'un arrêt a empêché de prendre) et L3141-24 I, 4° (salaire des périodes d'arrêt pour maladie non professionnelle compté pour 80 % dans l'assiette du dixième).
   - Code du travail, article L3141-24 (indemnité de congé, égale au dixième de la rémunération brute totale perçue au cours de la période de référence, sans pouvoir être inférieure à la rémunération que le salarié aurait perçue s'il avait continué à travailler).
   - Code du travail, articles L3141-3 (deux jours et demi ouvrables par mois, trente jours au plus), L3141-7 (arrondi au nombre entier immédiatement supérieur) et R3141-4 (période de référence du 1er juin au 31 mai).
   - Code du travail, article L3141-28 (indemnité compensatrice de congés payés à la rupture du contrat, calculée selon L3141-24 à L3141-27) et article L1242-16 (indemnité compensatrice du contrat à durée déterminée).
@@ -54,6 +55,66 @@ sources:
 paie . congés payés:
   titre: Congés payés
   description: Congés payés pris dans le mois.
+
+paie . congés payés . acquisition:
+  titre: Acquisition des congés payés
+  description: |
+    Les jours acquis en jours ouvrables ; payroll-core tient les soldes et les convertit en jours
+    ouvrés (5 jours ouvrés pour 6 jours ouvrables) pour une entreprise qui décompte ainsi.
+
+paie . congés payés . acquisition . par mois:
+  titre: Jours acquis par mois de travail effectif
+  description: Deux jours et demi ouvrables par mois de travail effectif (C. trav. L3141-3).
+  unité: jour/mois
+  valeur: 2.5 jour/mois
+
+paie . congés payés . acquisition . maximum:
+  titre: Durée maximale du congé acquis dans la période de référence
+  description: Trente jours ouvrables (L3141-3).
+  unité: jour
+  valeur: 30 jour
+
+paie . congés payés . acquisition . mois de travail effectif:
+  titre: Jours de travail équivalant à un mois de travail effectif
+  description: Vingt-quatre jours ouvrables de travail (L3141-4).
+  unité: jour
+  valeur: 24 jour
+
+paie . congés payés . acquisition . maladie:
+  titre: Acquisition pendant un arrêt de travail pour maladie non professionnelle
+
+paie . congés payés . acquisition . maladie . par mois:
+  titre: Jours acquis par mois d'arrêt
+  description: Deux jours ouvrables par mois (L3141-5-1).
+  unité: jour/mois
+  valeur: 2 jour/mois
+
+paie . congés payés . acquisition . maladie . maximum:
+  titre: Limite des jours acquis pendant les arrêts dans la période de référence
+  description: Vingt-quatre jours ouvrables (L3141-5-1).
+  unité: jour
+  valeur: 24 jour
+
+paie . congés payés . acquisition . maladie . part de l'assiette du dixième:
+  titre: Part du salaire des jours d'arrêt dans l'assiette du dixième
+  description: |
+    Le salaire des jours d'arrêt pour maladie non professionnelle compte pour 80 % dans la
+    rémunération de la période de référence (L3141-24 I, 4°).
+  valeur: 80%
+
+paie . congés payés . report maladie:
+  titre: Durée du report des congés qu'un arrêt a empêché de prendre
+  description: Quinze mois (L3141-19-1).
+  unité: mois
+  valeur: 15 mois
+
+paie . congés payés . jours ouvrables par mois:
+  titre: Jours ouvrables d'un mois moyen
+  description: |
+    52 semaines de 6 jours ouvrables sur 12 mois, pour le salaire journalier du maintien de salaire
+    (26 jours ouvrables, ou 21,67 jours ouvrés).
+  unité: jour/mois
+  valeur: 26 jour/mois
 
 paie . congés payés . salaire des jours de congé:
   titre: Salaire de base des jours de congé
