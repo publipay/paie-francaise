@@ -210,6 +210,61 @@ paie . absences . indemnité complémentaire:
   unité: €/mois
   valeur: 0 €/mois
 
+paie . absences . maintien de salaire légal:
+  titre: Maintien de salaire légal
+  description: |
+    Les conditions et les durées du complément de l'employeur, que payroll-core applique jour par
+    jour (C. trav. L1226-1, D1226-1 à D1226-4).
+
+paie . absences . maintien de salaire légal . ancienneté requise:
+  titre: Ancienneté requise au premier jour de l'absence
+  description: Une année d'ancienneté dans l'entreprise (L1226-1).
+  unité: mois
+  valeur: 12 mois
+
+paie . absences . maintien de salaire légal . taux plein:
+  titre: Taux de la première période
+  description: 90 % de la rémunération brute que le salarié aurait perçue (D1226-1).
+  valeur: 90%
+
+paie . absences . maintien de salaire légal . taux réduit:
+  titre: Taux de la seconde période
+  description: Les deux tiers de cette rémunération (D1226-1).
+  valeur: 2 / 3
+
+paie . absences . maintien de salaire légal . durée:
+  titre: Durée de chaque période
+  description: Trente jours (D1226-1).
+  unité: jour
+  valeur: 30 jour
+
+paie . absences . maintien de salaire légal . durée . majoration:
+  titre: Allongement par période d'ancienneté
+  description: |
+    Dix jours par période entière de cinq ans d'ancienneté en plus de la durée d'une année requise
+    (D1226-2).
+  unité: jour
+  valeur: 10 jour
+
+paie . absences . maintien de salaire légal . durée . période d'ancienneté:
+  titre: Période d'ancienneté de l'allongement
+  unité: an
+  valeur: 5 an
+
+paie . absences . maintien de salaire légal . durée . maximum:
+  titre: Durée maximale de chaque période
+  description: Quatre-vingt-dix jours (D1226-2).
+  unité: jour
+  valeur: 90 jour
+
+paie . absences . maintien de salaire légal . carence:
+  titre: Jours d'absence sans complément
+  description: |
+    Le complément court à partir du huitième jour d'absence, sauf après un accident du travail ou
+    une maladie professionnelle, à partir du premier jour (D1226-3).
+  unité: jour
+  valeur: 7 jour
+
 paie . absences . salaire de base:
   titre: Salaire de base
   description: |
@@ -317,6 +372,20 @@ paie . absences . subrogation . CSG non déductible et CRDS:
 paie . absences . subrogation . CSG non déductible et CRDS . taux:
   valeur: 2.4% + 0.5%
 
+paie . absences . subrogation . jours imposables de la maladie:
+  titre: Jours imposables des indemnités d'un arrêt maladie
+  description: |
+    Les indemnités d'un arrêt maladie sont imposables pour les soixante premiers jours de l'arrêt
+    (CGI 80 quinquies ; BOI-IR-PAS-20-10-10 § 90), l'affection de longue durée n'étant pas connue
+    de l'employeur.
+  unité: jour
+  valeur: 60 jour
+
+paie . absences . subrogation . part imposable de l'accident:
+  titre: Part imposable des indemnités d'un accident du travail ou de trajet
+  description: La moitié des indemnités (CGI 81, 8°).
+  valeur: 50%
+
 paie . absences . subrogation . net imposable:
   titre: Indemnités journalières dans le net imposable
   description: |
@@ -403,6 +472,12 @@ paie . absences . indemnités journalières . paie 3 retenue:
 
 paie . absences . indemnités journalières . maladie:
   titre: Arrêt de travail pour maladie
+
+paie . absences . indemnités journalières . maladie . carence:
+  titre: Jours de carence
+  description: L'indemnité est due à partir du quatrième jour de l'incapacité (CSS R323-1).
+  unité: jour
+  valeur: 3 jour
 
 paie . absences . indemnités journalières . maladie . montant:
   titre: Indemnité journalière de maladie
@@ -504,6 +579,12 @@ paie . absences . indemnités journalières . accident . plafond journalier:
 paie . absences . indemnités journalières . accident . majoration:
   titre: Jour à partir du vingt-neuvième jour d'arrêt
   valeur: non
+
+paie . absences . indemnités journalières . accident . jours au premier taux:
+  titre: Jours d'arrêt au premier taux
+  description: Le taux passe de 60 % à 80 % à partir du vingt-neuvième jour (R433-3).
+  unité: jour
+  valeur: 28 jour
 
 paie . absences . indemnités journalières . accident . taux:
   variations:
