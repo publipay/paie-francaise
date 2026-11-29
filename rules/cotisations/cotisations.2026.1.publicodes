@@ -438,7 +438,7 @@ paie . cotisations . santé . prévoyance . part employeur . cadres:
   produit:
     - valeur: assiettes . cotisations . sans prévoyance
       plafond: paramètres . plafond sécurité sociale
-    - 1.5%
+    - paramètres . prévoyance des cadres
 paie . cotisations . santé . prévoyance . part salarié:
   titre: part salarié
   somme:

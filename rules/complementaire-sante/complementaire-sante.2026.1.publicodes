@@ -74,6 +74,14 @@ paie . complémentaire santé . versement santé . droit:
     par semaine au plus pour lequel l'accord ou la décision de l'entreprise le prévoit (D911-7).
   par défaut: non
 
+paie . complémentaire santé . durée maximale du temps partiel du versement santé:
+  titre: Durée de travail maximale d'un temps partiel pour le versement santé
+  description: |
+    L'accord ou la décision de l'entreprise peut prévoir le versement santé des salariés à temps
+    partiel de 15 heures par semaine au plus (D911-7).
+  unité: heure/semaine
+  valeur: 15 heure/semaine
+
 paie . complémentaire santé . versement santé . contribution proportionnelle:
   titre: Contribution de l'employeur proportionnelle à la rémunération
   description: La contribution de l'employeur est un taux du salaire, sans part forfaitaire.

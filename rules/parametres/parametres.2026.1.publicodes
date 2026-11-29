@@ -361,3 +361,24 @@ paie . paramètres . avantages en nature . véhicule . depuis février 2025 . pl
   description: Valeur au 1er janvier 2026.
   unité: €/an
   valeur: 4641.60 €/an
+
+paie . paramètres . majoration minimale des heures supplémentaires:
+  titre: Taux minimal de majoration des heures supplémentaires
+  description: |
+    Le taux de majoration fixé par accord ne peut être inférieur à 10 % (C. trav. L3121-33 I, 1°).
+  valeur: 10%
+
+paie . paramètres . majoration du 1er mai:
+  titre: Majoration du travail le 1er mai
+  description: |
+    Le salarié occupé le 1er mai a droit, en plus du salaire de la journée, à une indemnité égale
+    au montant de ce salaire (C. trav. L3133-6).
+  valeur: 100%
+
+paie . paramètres . prévoyance des cadres:
+  titre: Taux minimal de la prévoyance des cadres
+  description: |
+    L'employeur verse pour ses cadres une cotisation de prévoyance d'au moins 1,50 % de la tranche
+    A (accord national interprofessionnel du 17 novembre 2017 relatif à la prévoyance des cadres,
+    qui reprend l'article 7 de la convention collective nationale du 14 mars 1947).
+  valeur: 1.5%
