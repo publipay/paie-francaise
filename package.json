@@ -16,6 +16,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/compiler.d.ts",
+      "import": "./dist/compiler.js"
     }
   },
   "files": [
@@ -31,7 +35,13 @@
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "publicodes": "^1.10.4"
+    "publicodes": "^1.10.4",
+    "yaml": "^2.9.1"
+  },
+  "peerDependenciesMeta": {
+    "yaml": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "^24",
