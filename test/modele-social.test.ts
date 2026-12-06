@@ -29,6 +29,7 @@ const NAMES = new Map(
  * which modele-social does not.
  */
 const CHANGED = new Set(["impôt . méthode de calcul . par défaut"]);
+const GENERAL_REDUCTION_HOURLY_SMIC = "paie . cotisations . réductions . RGDU . SMIC . SMIC horaire";
 const TAXABLE_NET = ["impôt . montant", "impôt . revenu imposable", "SMIC . net imposable", "salarié . rémunération . net . imposable",
   "salarié . rémunération . net . imposable . sans déductions", "salarié . rémunération . net . payé après impôt"];
 
@@ -62,6 +63,10 @@ describe("paie-francaise against modele-social 11.1.0", () => {
         const ourSituation = Object.fromEntries(
           Object.entries({ date, "impôt . méthode de calcul": "'taux neutre'", ...situation }).map(([k, v]) => [NAMES.get(k), v]),
         );
+        // Changed on purpose: the general reduction takes the SMIC of 1 January 2026 for the whole
+        // year (CSS D241-7, décret n° 2026-509), modele-social the SMIC in force; set it back to
+        // the SMIC in force to compare the rest.
+        ourSituation[GENERAL_REDUCTION_HOURLY_SMIC] = "paie . paramètres . SMIC . horaire";
         ours.setSituation(ourSituation as never);
         theirs.setSituation({ date, dirigeant: "non", "impôt . méthode de calcul": "'taux neutre'", ...situation } as never);
         const executive = situation["salarié . contrat . statut cadre"] === "oui";

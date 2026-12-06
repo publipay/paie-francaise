@@ -1,0 +1,404 @@
+# Les paramètres légaux datés : plafond de la sécurité sociale, SMIC, durée légale du travail.
+# Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
+#
+# Version 2027.1: adds the social security ceiling of 2027 (4 075 € a month from 1 January 2027);
+# like every version of the layers, it holds the values of every date (validFrom 2020-01-01).
+#
+# Version 2027.2: the SMIC of 1 December 2026, 12,51 € an hour (9,71 € in Mayotte), and the minimum
+# garanti of 4,39 € (décret n° 2026-1082 du 25 novembre 2026, articles 1er and 2, JORFTEXT000055143987).
+
+# Previously the rule layer housing-benefit of payroll-core:
+# Housing benefit in kind (avantage en nature logement): the flat-rate valuation of the Urssaf,
+# which modele-social does not have (its `avantages en nature . autres` takes an amount).
+#
+# Extension of modele-social. The flat rate is a minimum for the contributions: a collective
+# agreement's higher valuation applies instead, a lower one does not (BOSS, Avantages en nature,
+# § 60). payroll-core takes the higher of the two and sets it on `avantages en nature . autres`.
+# Not modelled: the employer's option for the cadastral rental value and the actual accessory
+# costs, the employee's rent, the weekly valuation of an incomplete month.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+# Previously the rule layer benefits-in-kind of payroll-core:
+# Le barème des avantages en nature, hors logement (couche `housing-benefit`) : le forfait d'un repas,
+# le minimum garanti, les taux du véhicule et de leurs abattements, le taux des NTIC. Ce fichier porte
+# les chiffres, pour qu'une revalorisation soit une nouvelle version ; payroll-core calcule la valeur
+# du mois (`benefits-in-kind.ts`) et la renseigne sur `avantages en nature . autres . montant`, comme
+# celle du logement. Les valeurs ne sont vérifiées qu'à partir du 1er janvier 2026 : avant, la règle
+# `en vigueur` est fausse et payroll-core refuse ces avantages.
+#
+# A released version never changes (see versions.lock.json): create a new version instead.
+# First document: metadata of the version. Second document: the publicodes rules.
+
+validFrom: 2020-01-01
+sources:
+  - "Décret n° 2026-1082 du 25 novembre 2026 portant relèvement du salaire minimum de croissance (JORFTEXT000055143987, JO du 26 novembre 2026), article 1er : à compter du 1er décembre 2026, 12,51 euros l'heure en métropole, en Guadeloupe, en Guyane, en Martinique, à La Réunion, à Saint-Barthélemy, à Saint-Martin et à Saint-Pierre-et-Miquelon, 9,71 euros l'heure à Mayotte ; article 2 : minimum garanti de 4,39 euros. Lu sur Légifrance le 6 décembre 2026, https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055143987"
+  - "Arrêté du 18 novembre 2026 portant fixation du plafond de la sécurité sociale pour l'année 2027 (JORFTEXT000055159295, JO du 28 novembre 2026), article 1er : valeur mensuelle de 4 075 euros, valeur journalière de 224 euros, pour les périodes d'activité courant à compter du 1er janvier 2027. Lu sur Légifrance le 29 novembre 2026, https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055159295"
+  - modele-social 11.1.0, les règles publicodes du système social français (betagouv/mon-entreprise, licence MIT), https://github.com/betagouv/mon-entreprise/tree/master/modele-social
+  - Arrêté du 25 février 2025 relatif à l'évaluation des avantages en nature pour le calcul des cotisations de sécurité sociale, article 2 (barème forfaitaire du logement en huit tranches de rémunération, accessoires compris).
+  - BOSS, Avantages en nature, chapitre 3, § 280 (montants au 1er janvier 2026, pour une pièce et par pièce principale) et § 290 (pièces principales), https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/avantages-en-nature.html
+  - BOSS, Avantages en nature, chapitre 1, § 60 (le forfait est une évaluation minimale, à défaut d'une évaluation supérieure de la convention collective).
+  - Arrêté du 25 février 2025 relatif à l'évaluation des avantages en nature pour le calcul des cotisations de sécurité sociale (JORFTEXT000051254024), articles 1er (nourriture, et personnel de la restauration et des casinos), 2 (logement, semaine au quart du mois), 3 (véhicule, abattements électriques), 5 (NTIC), 6 (évaluations minimales) et 7 (autres avantages). Lu sur Légifrance le 4 novembre 2026.
+  - BOSS, Avantages en nature (mis à jour le 8 juin 2026), § 70, § 80, § 110, § 180 à § 200, § 240, § 300, § 320, § 370 à § 390, § 450, § 620 à § 740, § 750, § 810 à § 920, § 950, § 1020 à § 1080 et chapitre 7 (montants au 1er janvier et au 1er juin 2026). Lu le 4 novembre 2026, https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/avantages-en-nature.html
+  - "Code du travail, articles D3231-10 à D3231-13 : valeur retenue pour le SMIC (un minimum garanti par repas, la moitié dans la restauration ; 0,02 € par jour de logement ; le prix de revient pour les autres avantages). Lus le 4 novembre 2026, https://code.travail.gouv.fr"
+  - "Avenant n° 1 du 13 juillet 2004 à la convention collective des hôtels, cafés, restaurants, article 17 (KALITEXT000005670064) : suppression de la déduction de la moitié de l'avantage nourriture, qui ne compte donc pas pour le SMIC dans cette convention. Lu sur Légifrance le 4 novembre 2026."
+  - "Code de la sécurité sociale, article R242-1 : la contribution salariale n'est pas due par le salarié qui ne perçoit aucune rémunération en argent et reçoit seulement des avantages en nature. Lu sur Légifrance le 4 novembre 2026."
+---
+paie . paramètres:
+  titre: Paramètres légaux datés
+paie . paramètres . plafond sécurité sociale:
+  description: Le plafond de Sécurité sociale est le montant maximum des rémunérations à prendre en compte pour le calcul de certaines cotisations.
+  acronyme: PSS
+  variations:
+    - si: date >= 01/2027
+      alors: 4075 €/mois
+    - si: date >= 01/2026
+      alors: 4005 €/mois
+    - si: date >= 01/2025
+      alors: 3925 €/mois
+    - si: date >= 01/2024
+      alors: 3864 €/mois
+    - si: date >= 01/2023
+      alors: 3666 €/mois
+    - sinon: 3428 €/mois
+  références:
+    Plafonds de la Sécurité sociale: https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/plafonds-securite-sociale.html
+    Arrêté du 18 novembre 2026 portant fixation du plafond de la sécurité sociale pour l'année 2027: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055159295
+paie . paramètres . plafond sécurité sociale . journalier:
+  acronyme: PJSS
+  valeur: plafond sécurité sociale / 218 jour/an
+  arrondi: oui
+  unité: €/jour
+  références:
+    Plafonds de la Sécurité sociale: https://www.urssaf.fr/accueil/outils-documentation/taux-baremes/plafonds-securite-sociale.html
+    Article D242-17 du code de la sécurité sociale: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043870904
+paie . paramètres . SMIC:
+  unité: €/mois
+  produit:
+    - paie . paramètres . durée légale du travail . mensuelle
+    - paie . paramètres . SMIC . horaire
+  références:
+    Article 1 du Décret n° 2026-1082 du 25 novembre 2026 portant relèvement du salaire minimum de croissance: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055143987
+    Article 1 du Décret n° 2025-1228 du 17 décembre 2025 portant relèvement du salaire minimum de croissance: https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000053044705
+    Article 1 du Décret n° 2024-951 du 23 octobre 2024 portant relèvement du salaire minimum de croissance: https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000050393533
+    Article 1 du Décret n° 2023-1216 du 20 décembre 2023 portant relèvement du salaire minimum de croissance: https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000048632880
+paie . paramètres . SMIC . net imposable:
+  titre global: SMIC net imposable
+  description: Montant du SMIC net imposable pour un temps plein.
+  références:
+    barème PAS: https://bofip.impots.gouv.fr/bofip/11255-PGP.html
+  valeur: net . imposable . sans déductions
+  contexte:
+    paie: oui
+    paie . contrat . salaire de base: SMIC
+paie . paramètres . SMIC . horaire:
+  titre global: SMIC horaire
+  variations:
+    - si: employeur . établissement . commune . département . outre-mer . Mayotte
+      alors:
+        variations:
+          - si: date >= 12/2026
+            alors: 9.71 €/heure
+          - si: date >= 06/2026
+            alors: 9.56 €/heure
+          - si: date >= 01/2026
+            alors: 9.33 €/heure
+          - si: date >= 11/2024
+            alors: 8.98 €/heure
+          - si: date >= 01/2024
+            alors: 8.80 €/heure
+          - si: date >= 05/2023
+            alors: 8.70 €/heure
+          - si: date >= 01/2023
+            alors: 8.51 €/heure
+          - si: date >= 01/08/2022
+            alors: 8.35 €/heure
+          - si: date >= 01/05/2022
+            alors: 8.19 €/heure
+          - si: date >= 01/2022
+            alors: 7.98 €/heure
+          - si: date >= 01/10/2021
+            alors: 7.91 €/heure
+          - si: date >= 01/2021
+            alors: 7.74 €/heure
+    - sinon:
+        variations:
+          - si: date >= 12/2026
+            alors: 12.51 €/heure
+          - si: date >= 06/2026
+            alors: 12.31 €/heure
+          - si: date >= 01/2026
+            alors: 12.02 €/heure
+          - si: date >= 11/2024
+            alors: 11.88 €/heure
+          - si: date >= 01/2024
+            alors: 11.65 €/heure
+          - si: date >= 05/2023
+            alors: 11.52 €/heure
+          - si: date >= 01/2023
+            alors: 11.27 €/heure
+          - si: date >= 01/08/2022
+            alors: 11.07 €/heure
+          - si: date >= 01/05/2022
+            alors: 10.85 €/heure
+          - si: date >= 01/2022
+            alors: 10.57 €/heure
+          - si: date >= 01/10/2021
+            alors: 10.48 €/heure
+          - si: date >= 01/2021
+            alors: 10.25 €/heure
+  note: |
+    En principe et sauf « coup de pouce », le SMIC est revalorisé au 1er janvier
+    de chaque année. Toutefois une revalorisation doit intervenir en cours
+    d'année si l'indice des prix de référence a augmenté de 2% ou plus depuis la
+    dernière revalorisation du SMIC.
+  références:
+    Smic (salaire minimum de croissance): https://www.service-public.fr/particuliers/vosdroits/F2300
+    Décret n° 2026-1082 du 25 novembre 2026 portant relèvement du salaire minimum de croissance, article 1er (12,51 € l'heure, 9,71 € à Mayotte, au 1er décembre 2026): https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055143987
+    Arrêté du 22 mai 2026 relatif au relèvement du salaire minimum de croissance (12,31 € l'heure, 9,56 € à Mayotte, au 1er juin 2026): https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054126589
+    Arrêté du 26 avril 2023 relatif au relèvement du salaire minimum de croissance: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000047495817
+paie . paramètres . durée légale du travail:
+  valeur: 35 heure/semaine
+  références:
+    Code du travail numérique: https://code.travail.gouv.fr/fiche-ministere-travail/la-duree-legale-du-travail
+paie . paramètres . durée légale du travail . mensuelle:
+  valeur: durée légale du travail * paie . période . semaines par mois
+paie . paramètres . logement forfaitaire:
+  titre: Avantage en nature logement, évaluation forfaitaire
+  description: |
+    Forfait mensuel de l'Urssaf selon la rémunération brute en espèces du mois et le nombre de
+    pièces principales du logement, accessoires (eau, gaz, électricité, chauffage, garage)
+    compris. Défini à partir du 1er janvier 2026 seulement.
+  unité: €/mois
+  variations:
+    - si: date >= 01/01/2026
+      alors:
+        variations:
+          - si: pièces principales > 1 pièce
+            alors: valeur par pièce * pièces principales
+          - sinon: valeur pour une pièce
+  références:
+    BOSS, Avantages en nature: https://boss.gouv.fr/portail/accueil/autres-elements-de-remuneration/avantages-en-nature.html
+
+paie . paramètres . logement forfaitaire . pièces principales:
+  titre: Pièces principales du logement
+  description: Pièces destinées au sommeil et au séjour, pourvues d'un ouvrant sur l'extérieur.
+  unité: pièce
+  par défaut: 1 pièce
+
+paie . paramètres . logement forfaitaire . rémunération en espèces:
+  titre: Rémunération brute en espèces du mois
+  unité: €/mois
+  somme:
+    - paie . assiettes . brut
+    - (- avantages en nature . montant)
+
+paie . paramètres . logement forfaitaire . valeur pour une pièce:
+  titre: Forfait pour un logement d'une pièce
+  description: Montants au 1er janvier 2026.
+  unité: €/mois
+  variations:
+    - si: rémunération en espèces < 2002.50 €/mois
+      alors: 79.70 €/mois
+    - si: rémunération en espèces < 2403.00 €/mois
+      alors: 93.00 €/mois
+    - si: rémunération en espèces < 2803.50 €/mois
+      alors: 106.20 €/mois
+    - si: rémunération en espèces < 3604.50 €/mois
+      alors: 119.40 €/mois
+    - si: rémunération en espèces < 4405.50 €/mois
+      alors: 146.40 €/mois
+    - si: rémunération en espèces < 5206.50 €/mois
+      alors: 172.60 €/mois
+    - si: rémunération en espèces < 6007.50 €/mois
+      alors: 199.40 €/mois
+    - sinon: 225.60 €/mois
+
+paie . paramètres . logement forfaitaire . valeur par pièce:
+  titre: Forfait par pièce principale
+  description: Montants au 1er janvier 2026, pour un logement de plusieurs pièces.
+  unité: €/pièce/mois
+  variations:
+    - si: rémunération en espèces < 2002.50 €/mois
+      alors: 42.60 €/pièce/mois
+    - si: rémunération en espèces < 2403.00 €/mois
+      alors: 59.70 €/pièce/mois
+    - si: rémunération en espèces < 2803.50 €/mois
+      alors: 79.70 €/pièce/mois
+    - si: rémunération en espèces < 3604.50 €/mois
+      alors: 99.50 €/pièce/mois
+    - si: rémunération en espèces < 4405.50 €/mois
+      alors: 126.10 €/pièce/mois
+    - si: rémunération en espèces < 5206.50 €/mois
+      alors: 152.40 €/pièce/mois
+    - si: rémunération en espèces < 6007.50 €/mois
+      alors: 185.70 €/pièce/mois
+    - sinon: 212.30 €/pièce/mois
+paie . paramètres . avantages en nature:
+  titre: Barème des avantages en nature
+  description: Les valeurs forfaitaires que payroll-core applique à ce que l'employeur fournit.
+
+paie . paramètres . avantages en nature . en vigueur:
+  titre: Barème défini pour la période
+  valeur: date >= 01/01/2026
+
+paie . paramètres . avantages en nature . repas:
+  titre: Forfait d'un repas
+  description: Montant au 1er janvier 2026, 11 € pour une journée.
+  unité: €/repas
+  valeur: 5.50 €/repas
+
+paie . paramètres . avantages en nature . minimum garanti:
+  titre: Minimum garanti
+  description: |
+    Valeur d'un repas du personnel de la restauration et des casinos que l'employeur doit nourrir, et
+    du repas compté pour le SMIC.
+  unité: €/repas
+  variations:
+    - si: date >= 01/12/2026
+      alors: 4.39 €/repas
+    - si: date >= 01/06/2026
+      alors: 4.35 €/repas
+    - sinon: 4.25 €/repas
+
+paie . paramètres . avantages en nature . logement:
+  titre: Logement
+
+paie . paramètres . avantages en nature . logement . abattement nécessité de service:
+  titre: Abattement du logement par nécessité absolue de service
+  unité: '%'
+  valeur: 30 %
+
+paie . paramètres . avantages en nature . logement . valeur journalière pour le SMIC:
+  titre: Valeur d'un jour de logement pour le SMIC
+  unité: €/jour
+  valeur: 0.02 €/jour
+
+paie . paramètres . avantages en nature . ntic:
+  titre: Forfait annuel des NTIC
+  description: Part du coût d'achat et de l'abonnement annuel, toutes taxes comprises.
+  unité: '%'
+  valeur: 10 %
+
+paie . paramètres . avantages en nature . véhicule:
+  titre: Véhicule
+
+paie . paramètres . avantages en nature . véhicule . dépenses réelles:
+  titre: Véhicule évalué sur les dépenses réellement engagées
+
+paie . paramètres . avantages en nature . véhicule . dépenses réelles . amortissement:
+  description: Part annuelle du coût d'achat d'un véhicule acheté, amorti sur cinq ans.
+  unité: '%'
+  valeur: 20 %
+
+paie . paramètres . avantages en nature . véhicule . dépenses réelles . amortissement de plus de cinq ans:
+  unité: '%'
+  valeur: 10 %
+
+paie . paramètres . avantages en nature . véhicule . dépenses réelles . abattement électrique:
+  description: Pour un véhicule 100 % électrique, respectant l'éco-score s'il est mis à disposition depuis le 1er février 2025.
+  unité: '%'
+  valeur: 50 %
+
+paie . paramètres . avantages en nature . véhicule . dépenses réelles . plafond abattement électrique:
+  description: Valeur au 1er janvier 2026.
+  unité: €/an
+  valeur: 2026.30 €/an
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025:
+  titre: Véhicule mis à disposition jusqu'au 31 janvier 2025
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025 . acheté:
+  unité: '%'
+  valeur: 9 %
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025 . acheté de plus de cinq ans:
+  unité: '%'
+  valeur: 6 %
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025 . acheté avec carburant:
+  unité: '%'
+  valeur: 12 %
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025 . acheté de plus de cinq ans avec carburant:
+  unité: '%'
+  valeur: 9 %
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025 . loué:
+  unité: '%'
+  valeur: 30 %
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025 . loué avec carburant:
+  unité: '%'
+  valeur: 40 %
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025 . abattement électrique:
+  description: Pour un véhicule 100 % électrique mis à disposition à partir du 1er janvier 2020.
+  unité: '%'
+  valeur: 50 %
+
+paie . paramètres . avantages en nature . véhicule . avant février 2025 . plafond abattement électrique:
+  description: Valeur au 1er janvier 2026.
+  unité: €/an
+  valeur: 2026.30 €/an
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025:
+  titre: Véhicule mis à disposition à partir du 1er février 2025
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025 . acheté:
+  unité: '%'
+  valeur: 15 %
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025 . acheté de plus de cinq ans:
+  unité: '%'
+  valeur: 10 %
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025 . acheté avec carburant:
+  unité: '%'
+  valeur: 20 %
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025 . acheté de plus de cinq ans avec carburant:
+  unité: '%'
+  valeur: 15 %
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025 . loué:
+  unité: '%'
+  valeur: 50 %
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025 . loué avec carburant:
+  unité: '%'
+  valeur: 67 %
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025 . abattement électrique:
+  description: Pour un véhicule 100 % électrique respectant l'éco-score, jusqu'au 31 décembre 2027.
+  unité: '%'
+  variations:
+    - si: date <= 31/12/2027
+      alors: 70 %
+    - sinon: 0 %
+
+paie . paramètres . avantages en nature . véhicule . depuis février 2025 . plafond abattement électrique:
+  description: Valeur au 1er janvier 2026.
+  unité: €/an
+  valeur: 4641.60 €/an
+
+paie . paramètres . majoration minimale des heures supplémentaires:
+  titre: Taux minimal de majoration des heures supplémentaires
+  description: |
+    Le taux de majoration fixé par accord ne peut être inférieur à 10 % (C. trav. L3121-33 I, 1°).
+  valeur: 10%
+
+paie . paramètres . majoration du 1er mai:
+  titre: Majoration du travail le 1er mai
+  description: |
+    Le salarié occupé le 1er mai a droit, en plus du salaire de la journée, à une indemnité égale
+    au montant de ce salaire (C. trav. L3133-6).
+  valeur: 100%
+
+paie . paramètres . prévoyance des cadres:
+  titre: Taux minimal de la prévoyance des cadres
+  description: |
+    L'employeur verse pour ses cadres une cotisation de prévoyance d'au moins 1,50 % de la tranche
+    A (accord national interprofessionnel du 17 novembre 2017 relatif à la prévoyance des cadres,
+    qui reprend l'article 7 de la convention collective nationale du 14 mars 1947).
+  valeur: 1.5%
