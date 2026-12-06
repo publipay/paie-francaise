@@ -1,7 +1,14 @@
 {
   "name": "paie-francaise",
   "version": "1.0.0",
-  "description": "Beta: the rules of a French payroll in publicodes, derived from modele-social; published versions may still be rewritten",
+  "description": "Bêta : les règles d’une paie française en publicodes, datées et versionnées. Une version publiée peut encore être réécrite.",
+  "keywords": [
+    "paie",
+    "bulletin de paie",
+    "cotisations sociales",
+    "publicodes",
+    "france"
+  ],
   "license": "MIT",
   "author": "Publipay",
   "type": "module",
