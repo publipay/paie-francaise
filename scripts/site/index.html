@@ -94,7 +94,7 @@ table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
 <div class="wrap">
   <header>
     <h1>Règles de paie-francaise</h1>
-    <p>Les règles <a href="https://publi.codes">publicodes</a> d’une paie française, sous la racine <code>paie</code> : leur hiérarchie, leur documentation, leur définition, les règles qu’elles utilisent et celles qui les utilisent. Ce n’est pas une source officielle : chaque valeur cite sa source juridique.</p>
+    <p>Les règles <a href="https://publi.codes">publicodes</a> d’une paie française, sous la racine <code>paie</code> : leur hiérarchie, leur documentation, leur définition, les règles qu’elles utilisent et celles qui les utilisent. Les conventions collectives, qui complètent ces règles, ont <a href="https://publipay.github.io/conventions-collectives/">leur propre page</a>. Ce n’est pas une source officielle : chaque valeur cite sa source juridique.</p>
     <p class="meta" id="meta"></p>
   </header>
 
@@ -243,6 +243,8 @@ table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
       put(box, el("div", { class: "tags" },
         el("a", { class: "tag layer", href: `${REPO}/tree/main/rules/${r.layer}`, rel: "noopener", text: `couche ${r.layer}` }),
         el("span", { class: "tag", text: `version ${last.version}` })));
+      if (r.name === "paie . convention collective") put(box, el("p", { class: "text" }, "Les règles des conventions collectives sont dans le package conventions-collectives : ",
+        el("a", { href: "https://publipay.github.io/conventions-collectives/", text: "parcourir les conventions" }), "."));
       if (r.title) put(box, el("p", { class: "title", text: r.title }));
       if (r.description) put(box, el("p", { class: "text", text: r.description }));
       if (r.note) put(box, el("div", { class: "note", text: r.note }));

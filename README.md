@@ -6,6 +6,8 @@ Les **règles d’une paie française** (cotisations, assiettes, plafonds, rédu
 
 **[Parcourir les règles](https://publipay.github.io/paie-francaise/)** : la hiérarchie des règles sous `paie`, avec pour chacune sa documentation, sa définition, les règles qu’elle utilise et celles qui l’utilisent, son ancien nom dans modele-social et les versions de sa couche.
 
+**[Parcourir les conventions collectives](https://publipay.github.io/conventions-collectives/)** : les règles du package `conventions-collectives`, par thème et par convention, sur la même présentation.
+
 Toutes les règles sont rangées sous une racine unique, `paie`, une couche par enfant de `paie` (période, contrat, salaire, cotisations, net…), avec les règles de paie que modele-social n’a pas : congés payés, absences, RTT, avantages en nature, frais professionnels, rupture du contrat, complémentaire santé…
 
 ## Les règles
