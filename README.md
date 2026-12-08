@@ -4,6 +4,8 @@ Les **règles d’une paie française** (cotisations, assiettes, plafonds, rédu
 
 > **Bêta.** Tant que dure la bêta, une version déjà publiée peut encore être corrigée ou réécrite. Les versions npm portent le suffixe `-beta` (par exemple `2026.12.1-beta`).
 
+**[Parcourir les règles](https://publipay.github.io/paie-francaise/)** : la hiérarchie des règles sous `paie`, avec pour chacune sa documentation, sa définition, les règles qu’elle utilise et celles qui l’utilisent, son ancien nom dans modele-social et les versions de sa couche.
+
 Toutes les règles sont rangées sous une racine unique, `paie`, une couche par enfant de `paie` (période, contrat, salaire, cotisations, net…), avec les règles de paie que modele-social n’a pas : congés payés, absences, RTT, avantages en nature, frais professionnels, rupture du contrat, complémentaire santé…
 
 ## Les règles
@@ -45,6 +47,7 @@ Ce n’est **pas une source officielle** : les règles sont fournies sans garant
 - `rules/layers.json` : les couches, dans l’ordre où elles se fusionnent.
 - `rules/versions.lock.json` : l’empreinte de chaque version publiée, qui ne change plus.
 - `docs/modele-social.csv` : la correspondance des noms de règles entre modele-social 11.1.0 et `paie`.
+- `scripts/build-site.ts` et `scripts/site/index.html` : la page qui permet de [parcourir les règles](https://publipay.github.io/paie-francaise/), générée dans `site/` par `npm run build-site` et publiée sur GitHub Pages par le workflow `pages.yml`, lancé à la main.
 
 ## Utilisation
 
@@ -60,7 +63,7 @@ Chaque couche liste ses versions par date d’effet (`validFrom`) : une applicat
 
 ## Commandes
 
-Node 24 et npm : `npm ci`, `npm test`, `npm run typecheck`, `npm run build`.
+Node 24 et npm : `npm ci`, `npm test`, `npm run typecheck`, `npm run build`, `npm run build-site` (la page des règles, dans `site/index.html`, qui s’ouvre aussi en local).
 
 ## Licence
 

@@ -1,6 +1,7 @@
 /node_modules/
 /dist/
 /src/compiled/
+/site/
 *.tsbuildinfo
 *.tgz
 .DS_Store

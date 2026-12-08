@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Règles de paie-francaise</title>
+<meta name="description" content="Les règles publicodes d’une paie française : hiérarchie, documentation, définitions et dépendances.">
+<style>
+/* Layout: header, toolbar, then the tree (left) and the sheet of the selected rule (right). */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f6f2; --surface: #ffffff; --surface-2: #eeeee7; --line: #d9d9d0; --line-2: #e8e8e1;
+  --ink: #12161c; --ink-2: #4a5260; --accent: #0b6b4f; --accent-text: #0a5a42; --accent-soft: #e2f0e9;
+  --hl: #fff4cc; --hl-line: #c98a00; --code-bg: #0e1114; --code-ink: #e6e9e4;
+  --warn: #8a5300; --warn-bg: #fbebd3;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-sm: 8px; --radius: 10px; --radius-md: 14px;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0e1114; --surface: #161a1f; --surface-2: #1e242b; --line: #2d343d; --line-2: #232a31;
+  --ink: #eceeea; --ink-2: #a7afb9; --accent: #46c79a; --accent-text: #7fe0bc; --accent-soft: #14302a;
+  --hl: #3a3214; --hl-line: #f6c97e; --code-bg: #07090b; --code-ink: #e6e9e4;
+  --warn: #f6c97e; --warn-bg: #3a2a12 } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45 }
+a { color: var(--accent-text) }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em }
+button { font: inherit; color: inherit }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px }
+
+header h1 { margin: 0; font-size: 1.55rem; font-weight: 600; letter-spacing: -0.01em }
+header p { margin: 4px 0 0; color: var(--ink-2); max-width: 90ch }
+.meta { font-size: 12.5px; color: var(--ink-2) }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.search { flex: 1 1 260px; min-width: 0 }
+.search input { width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font-weight: 500; white-space: nowrap }
+.btn:hover { background: var(--surface-2) }
+.btn.small { padding: 3px 8px; font-size: 12.5px }
+
+.main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: start }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr) } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); min-width: 0 }
+.tree { padding: 8px 0; max-height: calc(100vh - 190px); min-height: 360px; overflow: auto }
+@media (max-width: 860px) { .tree { max-height: 60vh } }
+.row { display: flex; align-items: center; gap: 6px; padding: 3px 12px 3px 0; cursor: pointer; white-space: nowrap; min-width: max-content; border-left: 3px solid transparent }
+.row:hover { background: var(--surface-2) }
+.row[aria-selected="true"] { background: var(--hl); border-left-color: var(--hl-line) }
+.caret { width: 18px; height: 18px; flex: none; display: inline-grid; place-items: center; border: 0; background: transparent; cursor: pointer; color: var(--ink-2); border-radius: 4px; padding: 0 }
+.caret svg { transition: transform .12s }
+.caret[aria-expanded="true"] svg { transform: rotate(90deg) }
+.caret.leaf { visibility: hidden }
+.seg-name { font-family: var(--font-mono); font-size: 13px }
+.row .muted { color: var(--ink-2) }
+.count { font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums }
+.ghost { color: var(--ink-2); font-style: italic }
+.empty { padding: 24px; color: var(--ink-2) }
+.hint { font-size: 12.5px; color: var(--ink-2) }
+.list-item { padding: 8px 14px; border-bottom: 1px solid var(--line-2); display: flex; flex-direction: column; gap: 2px; cursor: pointer }
+.list-item:hover { background: var(--surface-2) }
+
+.sheet { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; max-height: 100vh; overflow: auto }
+.crumbs { display: flex; flex-wrap: wrap; gap: 2px 4px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2) }
+.crumbs a { text-decoration: none }
+.crumbs a:hover { text-decoration: underline }
+.fullname { display: flex; gap: 8px; align-items: start }
+.fullname h2 { margin: 0; font-family: var(--font-mono); font-weight: 500; font-size: 1.12rem; overflow-wrap: anywhere; flex: 1; min-width: 0 }
+.title { font-size: 1.05rem; font-weight: 600; margin: 0 }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.tag { display: inline-flex; align-items: center; gap: 5px; border-radius: var(--radius-sm); padding: 2px 8px; font-size: 12.5px; font-weight: 500; background: var(--surface-2); color: var(--ink-2) }
+.tag.layer { background: var(--accent-soft); color: var(--accent-text) }
+.tag.warn { background: var(--warn-bg); color: var(--warn) }
+.section-h { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); font-weight: 600 }
+.block { display: flex; flex-direction: column; gap: 6px }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 }
+.note { background: var(--warn-bg); color: var(--warn); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 13px; white-space: pre-wrap }
+pre.code { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: var(--radius-sm); padding: 10px 12px; overflow-x: auto; font-size: 12px; font-family: var(--font-mono) }
+ul.refs { margin: 0; padding-left: 18px; overflow-wrap: anywhere }
+.kids { display: flex; flex-wrap: wrap; gap: 6px }
+.kids a { border: 1px solid var(--line-2); background: var(--surface); border-radius: var(--radius-sm); padding: 2px 8px; font-family: var(--font-mono); font-size: 12.5px; text-decoration: none; color: var(--ink) }
+.kids a:hover { background: var(--surface-2) }
+table.versions { border-collapse: collapse; font-size: 13px }
+table.versions td, table.versions th { text-align: left; padding: 3px 12px 3px 0; vertical-align: top; border-bottom: 1px solid var(--line-2) }
+table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
+.toast { position: fixed; bottom: 16px; right: 16px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: var(--radius); font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none }
+.toast.show { opacity: 1 }
+@media (prefers-reduced-motion: reduce) { .caret svg, .toast { transition: none } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Règles de paie-francaise</h1>
+    <p>Les règles <a href="https://publi.codes">publicodes</a> d’une paie française, sous la racine <code>paie</code> : leur hiérarchie, leur documentation, leur définition, les règles qu’elles utilisent et celles qui les utilisent. Ce n’est pas une source officielle : chaque valeur cite sa source juridique.</p>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <div class="toolbar">
+    <div class="search"><input id="q" type="search" placeholder="Chercher un nom de règle, un titre, un ancien nom de modele-social…" aria-label="Chercher une règle"></div>
+    <button type="button" class="btn" id="collapse">Tout replier</button>
+  </div>
+
+  <div class="main">
+    <div class="panel tree" id="tree" role="tree" aria-label="Règles"></div>
+    <div class="panel sheet" id="sheet"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("data").textContent);
+  const REPO = "https://github.com/publipay/paie-francaise";
+  const collator = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === "class") e.className = v; else if (k === "text") e.textContent = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null) e.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid !== null && kid !== undefined && kid !== false) e.append(kid);
+    return e;
+  };
+  const parentOf = (n) => { const i = n.lastIndexOf(" . "); return i < 0 ? null : n.slice(0, i); };
+  const lastSeg = (n) => { const i = n.lastIndexOf(" . "); return i < 0 ? n : n.slice(i + 3); };
+  const ancestors = (n) => { const out = []; let p = parentOf(n); while (p) { out.push(p); p = parentOf(p); } return out; };
+  const hrefOf = (name) => "#" + encodeURIComponent(name).replace(/%20/g, "+");
+  const nameOfHash = () => { try { return decodeURIComponent(location.hash.slice(1).replace(/\+/g, "%20")); } catch (_) { return ""; } };
+  const date = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+
+  // ------------------------------------------------------------------ tree
+  // The children keep the order of the sources, which follows the layers' order.
+  const nodes = new Map();
+  const ensure = (name) => {
+    let node = nodes.get(name);
+    if (!node) {
+      node = { name, rule: null, kids: [], parent: parentOf(name) }; nodes.set(name, node);
+      if (node.parent) ensure(node.parent).kids.push(node);
+    }
+    return node;
+  };
+  for (const rule of DATA.rules) ensure(rule.name).rule = rule;
+  const count = (node) => (node.size = node.kids.reduce((s, k) => s + count(k), 0) + (node.rule ? 1 : 0));
+  const roots = [...nodes.values()].filter((n) => !n.parent);
+  roots.forEach(count);
+  const layers = new Map(DATA.layers.map((l) => [l.name, l]));
+
+  const state = { selected: "paie", expanded: new Set(["paie"]), q: "" };
+  try { const s = JSON.parse(localStorage.getItem("pf-rules") || "null"); if (s && Array.isArray(s.expanded)) state.expanded = new Set(s.expanded); } catch (_) {}
+  const save = () => { try { localStorage.setItem("pf-rules", JSON.stringify({ expanded: [...state.expanded] })); } catch (_) {} };
+
+  const caretSvg = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("width", "10"); s.setAttribute("height", "10"); s.setAttribute("viewBox", "0 0 10 10");
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("d", "M3 1.5 L7 5 L3 8.5"); p.setAttribute("fill", "none"); p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "1.6"); s.append(p); return s; };
+  function treeRows(node, depth) {
+    const expanded = state.expanded.has(node.name);
+    const caret = el("button", { type: "button", class: "caret" + (node.kids.length ? "" : " leaf"), "aria-label": expanded ? "Replier" : "Déplier", "aria-expanded": String(expanded), tabindex: "-1",
+      onclick: (e) => { e.stopPropagation(); toggle(node.name); } }, caretSvg());
+    const row = el("div", { class: "row", role: "treeitem", "aria-selected": String(state.selected === node.name), "aria-expanded": node.kids.length ? String(expanded) : null,
+      tabindex: state.selected === node.name ? "0" : "-1", "data-name": node.name, style: `padding-left:${8 + depth * 16}px`,
+      onclick: () => go(node.name), ondblclick: () => node.kids.length && toggle(node.name) },
+      caret,
+      el("span", { class: "seg-name" + (node.rule ? "" : " ghost"), text: lastSeg(node.name) }),
+      node.rule && node.rule.title ? el("span", { class: "muted", text: "· " + node.rule.title }) : null,
+      node.kids.length ? el("span", { class: "count", text: String(node.size - (node.rule ? 1 : 0)) }) : null);
+    const out = [row];
+    if (expanded) for (const k of node.kids) out.push(...treeRows(k, depth + 1));
+    return out;
+  }
+  function renderTree() {
+    const box = $("tree"); box.replaceChildren();
+    if (state.q.trim()) { renderResults(box); return; }
+    for (const r of roots) box.append(...treeRows(r, 0));
+  }
+  function renderResults(box) {
+    const words = state.q.trim().toLowerCase().split(/\s+/);
+    const hits = DATA.rules.filter((r) => {
+      const hay = [r.name, r.title || "", ...(r.modeleSocial || [])].join(" ").toLowerCase();
+      return words.every((w) => hay.includes(w));
+    }).sort((a, b) => collator.compare(a.name, b.name));
+    box.append(el("div", { class: "hint", style: "padding: 4px 14px 8px", text: hits.length > 300 ? `${hits.length} résultats, les 300 premiers affichés` : `${hits.length} résultat${hits.length > 1 ? "s" : ""}` }));
+    for (const r of hits.slice(0, 300)) {
+      box.append(el("div", { class: "list-item", role: "treeitem", tabindex: "0", onclick: () => go(r.name, true), onkeydown: (e) => { if (e.key === "Enter") go(r.name, true); } },
+        el("span", { class: "seg-name", text: r.name }),
+        r.title ? el("span", { class: "hint", text: r.title }) : null));
+    }
+  }
+
+  // ----------------------------------------------------------------- sheet
+  const link = (name) => el("a", { href: hrefOf(name), text: name });
+  function namesBlock(title, names) {
+    if (!names || !names.length) return null;
+    const wrap = el("div", { class: "kids" });
+    for (const n of names) wrap.append(el("a", { href: hrefOf(n), text: n }));
+    return el("div", { class: "block" }, el("div", { class: "section-h", text: `${title} (${names.length})` }), wrap);
+  }
+  function referencesList(refs) {
+    const ul = el("ul", { class: "refs" });
+    const item = (label, url) => {
+      const isUrl = typeof url === "string" && /^https?:\/\//.test(url);
+      ul.append(el("li", {}, isUrl ? el("a", { href: url, rel: "noopener", text: label || url }) : (label ? label + " : " : ""), isUrl ? null : String(url)));
+    };
+    if (Array.isArray(refs)) refs.forEach((r) => item(null, r));
+    else if (refs && typeof refs === "object") for (const [k, v] of Object.entries(refs)) item(k, v);
+    else item(null, refs);
+    return ul;
+  }
+  function renderSheet() {
+    const box = $("sheet"); box.replaceChildren();
+    const node = nodes.get(state.selected);
+    if (!node) { box.append(el("div", { class: "empty", text: "Choisissez une règle dans l’arbre." })); return; }
+    const r = node.rule;
+
+    const crumbs = el("div", { class: "crumbs" });
+    const parts = node.name.split(" . ");
+    parts.forEach((p, i) => {
+      if (i) crumbs.append(el("span", { text: "›" }));
+      crumbs.append(i < parts.length - 1 ? el("a", { href: hrefOf(parts.slice(0, i + 1).join(" . ")), text: p }) : el("span", { text: p }));
+    });
+    const h2 = el("h2", { text: node.name });
+    const copy = el("button", { type: "button", class: "btn small", text: "Copier", title: "Copier le nom de la règle", onclick: async () => {
+      try { await navigator.clipboard.writeText(node.name); toast("Nom copié"); } catch (_) { toast("Copie impossible"); } } });
+    box.append(crumbs, el("div", { class: "fullname" }, h2, copy));
+    if (!r) { box.append(el("div", { class: "hint", text: "Espace de noms sans règle propre." })); }
+    else {
+      const layer = layers.get(r.layer);
+      const last = layer.versions.at(-1);
+      box.append(el("div", { class: "tags" },
+        el("a", { class: "tag layer", href: `${REPO}/tree/main/rules/${r.layer}`, rel: "noopener", text: `couche ${r.layer}` }),
+        el("span", { class: "tag", text: `version ${last.version}` })));
+      if (r.title) box.append(el("p", { class: "title", text: r.title }));
+      if (r.description) box.append(el("p", { class: "text", text: r.description }));
+      if (r.note) box.append(el("div", { class: "note", text: r.note }));
+      if (r.references) box.append(el("div", { class: "block" }, el("div", { class: "section-h", text: "Références" }), referencesList(r.references)));
+      box.append(el("div", { class: "block" }, el("div", { class: "section-h", text: "Définition" }),
+        r.definition ? el("pre", { class: "code", text: r.definition }) : el("div", { class: "hint", text: "Aucune : la règle ne porte que sa documentation (un espace de noms)." })));
+      box.append(namesBlock("Utilise", r.uses), namesBlock("Utilisée par", r.usedBy));
+      if (isLayerRoot(r)) box.append(versionsTable(layer));
+      else if (r.changes && r.changes.length) box.append(historyBlock(r));
+      if (r.modeleSocial && r.modeleSocial.length) box.append(el("div", { class: "block" }, el("div", { class: "section-h", text: "Nom dans modele-social 11.1.0" }),
+        el("div", { class: "mono", text: r.modeleSocial.join(" · ") })));
+    }
+    if (node.kids.length) {
+      const wrap = el("div", { class: "kids" });
+      for (const k of node.kids) wrap.append(el("a", { href: hrefOf(k.name), text: lastSeg(k.name) }));
+      box.append(el("div", { class: "block" }, el("div", { class: "section-h", text: `Enfants (${node.kids.length}) · ${node.size - (r ? 1 : 0)} règles dans le sous-arbre` }), wrap));
+    }
+  }
+  // The rule at the top of a layer: `paie` for the layer periode, a child of `paie` for the others.
+  const isLayerRoot = (r) => r.name === "paie" || (parentOf(r.name) === "paie" && r.layer !== "periode");
+  function historyBlock(r) {
+    const t = el("table", { class: "versions" }, el("tr", {}, el("th", { text: "Version" }), el("th", { text: "Effet" }), el("th", { text: "" })));
+    for (const c of r.changes) t.append(el("tr", {}, el("td", { class: "mono", text: `${r.layer} ${c.version}` }), el("td", { text: date(c.validFrom) }), el("td", { text: c.change })));
+    return el("div", { class: "block" }, el("div", { class: "section-h", text: "Historique dans la couche" }), t);
+  }
+  function versionsTable(layer) {
+    // A version keeps the sources of the previous one: only those it adds are listed.
+    const t = el("table", { class: "versions" }, el("tr", {}, el("th", { text: "Version" }), el("th", { text: "Effet" }), el("th", { text: "Sources ajoutées" })));
+    let previous = new Set();
+    for (const v of layer.versions) {
+      const added = v.sources.filter((source) => !previous.has(source));
+      previous = new Set(v.sources);
+      const file = `${REPO}/blob/main/rules/${layer.name}/${layer.name}.${v.version}.publicodes`;
+      t.append(el("tr", {}, el("td", {}, el("a", { class: "mono", href: file, rel: "noopener", text: v.version })), el("td", { text: date(v.validFrom) }),
+        el("td", {}, added.length ? referencesList(added) : el("span", { class: "hint", text: "aucune" }))));
+    }
+    return el("div", { class: "block" }, el("div", { class: "section-h", text: `Versions de la couche ${layer.name}` }), t);
+  }
+
+  // ----------------------------------------------------------- interaction
+  function toggle(name) { state.expanded.has(name) ? state.expanded.delete(name) : state.expanded.add(name); save(); renderTree(); focusSelected(); }
+  function go(name, clearSearch) {
+    if (clearSearch) { state.q = ""; $("q").value = ""; }
+    if (nameOfHash() === name) show(name); else location.hash = hrefOf(name);
+  }
+  function show(name) {
+    if (!nodes.has(name)) name = "paie";
+    for (const a of ancestors(name)) state.expanded.add(a);
+    state.selected = name; save();
+    renderTree(); renderSheet(); $("sheet").scrollTop = 0;
+    document.title = `${name} · Règles de paie-francaise`;
+    requestAnimationFrame(() => { const row = $("tree").querySelector(`[data-name="${CSS.escape(name)}"]`); if (row) row.scrollIntoView({ block: "nearest" }); });
+  }
+  function focusSelected() { const r = $("tree").querySelector('.row[aria-selected="true"]'); if (r && $("tree").contains(document.activeElement)) r.focus(); }
+  $("tree").addEventListener("keydown", (e) => {
+    if (state.q.trim()) return;
+    const rows = [...$("tree").querySelectorAll(".row")]; const i = rows.findIndex((r) => r.getAttribute("aria-selected") === "true");
+    const name = rows[i] && rows[i].dataset.name; const node = name && nodes.get(name);
+    const move = (n) => { go(n); requestAnimationFrame(focusSelected); };
+    if (e.key === "ArrowDown" && rows[i + 1]) { e.preventDefault(); move(rows[i + 1].dataset.name); }
+    else if (e.key === "ArrowUp" && rows[i - 1]) { e.preventDefault(); move(rows[i - 1].dataset.name); }
+    else if (e.key === "ArrowRight" && node && node.kids.length && !state.expanded.has(name)) { e.preventDefault(); toggle(name); }
+    else if (e.key === "ArrowLeft" && node) { e.preventDefault(); if (state.expanded.has(name)) toggle(name); else if (node.parent) move(node.parent); }
+  });
+  let qTimer; $("q").addEventListener("input", (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value; renderTree(); }, 120); });
+  $("collapse").addEventListener("click", () => { state.expanded = new Set(["paie", ...ancestors(state.selected)]); save(); renderTree(); });
+  let toastTimer; function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200); }
+  window.addEventListener("hashchange", () => show(nameOfHash()));
+
+  $("meta").replaceChildren(`${DATA.rules.length.toLocaleString("fr-FR")} règles en ${DATA.layers.length} couches, dans leur dernière version · `,
+    el("a", { href: `${REPO}/commit/${DATA.commit}`, rel: "noopener", class: "mono", text: `commit ${DATA.commit.slice(0, 7)}` }), ` · page générée le ${date(DATA.generatedAt)} · `,
+    el("a", { href: REPO, rel: "noopener", text: "dépôt GitHub" }), " · ", el("a", { href: "https://www.npmjs.com/package/paie-francaise", rel: "noopener", text: "npm" }));
+  show(nameOfHash() || "paie");
+})();
+</script>
+</body>
+</html>

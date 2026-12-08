@@ -36,6 +36,7 @@
   "scripts": {
     "compile-rules": "node scripts/compile-rules.ts",
     "check-modele-social": "node scripts/check-modele-social.ts",
+    "build-site": "node scripts/build-site.ts",
     "build": "npm run compile-rules && tsc -p tsconfig.build.json",
     "typecheck": "npm run compile-rules && tsc --noEmit",
     "test": "npm run compile-rules && node --test \"test/**/*.test.ts\"",
