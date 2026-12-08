@@ -126,6 +126,8 @@ table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
     for (const kid of kids) if (kid !== null && kid !== undefined && kid !== false) e.append(kid);
     return e;
   };
+  // Appends the given nodes, skipping the empty ones (append() would write "null").
+  const put = (parent, ...kids) => parent.append(...kids.filter((k) => k !== null && k !== undefined && k !== false));
   const parentOf = (n) => { const i = n.lastIndexOf(" . "); return i < 0 ? null : n.slice(0, i); };
   const lastSeg = (n) => { const i = n.lastIndexOf(" . "); return i < 0 ? n : n.slice(i + 3); };
   const ancestors = (n) => { const out = []; let p = parentOf(n); while (p) { out.push(p); p = parentOf(p); } return out; };
@@ -174,7 +176,7 @@ table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
   function renderTree() {
     const box = $("tree"); box.replaceChildren();
     if (state.q.trim()) { renderResults(box); return; }
-    for (const r of roots) box.append(...treeRows(r, 0));
+    for (const r of roots) put(box, ...treeRows(r, 0));
   }
   function renderResults(box) {
     const words = state.q.trim().toLowerCase().split(/\s+/);
@@ -182,9 +184,9 @@ table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
       const hay = [r.name, r.title || "", ...(r.modeleSocial || [])].join(" ").toLowerCase();
       return words.every((w) => hay.includes(w));
     }).sort((a, b) => collator.compare(a.name, b.name));
-    box.append(el("div", { class: "hint", style: "padding: 4px 14px 8px", text: hits.length > 300 ? `${hits.length} résultats, les 300 premiers affichés` : `${hits.length} résultat${hits.length > 1 ? "s" : ""}` }));
+    put(box, el("div", { class: "hint", style: "padding: 4px 14px 8px", text: hits.length > 300 ? `${hits.length} résultats, les 300 premiers affichés` : `${hits.length} résultat${hits.length > 1 ? "s" : ""}` }));
     for (const r of hits.slice(0, 300)) {
-      box.append(el("div", { class: "list-item", role: "treeitem", tabindex: "0", onclick: () => go(r.name, true), onkeydown: (e) => { if (e.key === "Enter") go(r.name, true); } },
+      put(box, el("div", { class: "list-item", role: "treeitem", tabindex: "0", onclick: () => go(r.name, true), onkeydown: (e) => { if (e.key === "Enter") go(r.name, true); } },
         el("span", { class: "seg-name", text: r.name }),
         r.title ? el("span", { class: "hint", text: r.title }) : null));
     }
@@ -198,11 +200,20 @@ table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
     for (const n of names) wrap.append(el("a", { href: hrefOf(n), text: n }));
     return el("div", { class: "block" }, el("div", { class: "section-h", text: `${title} (${names.length})` }), wrap);
   }
+  // A text with its URLs as links.
+  function linkify(text) {
+    const out = []; let last = 0;
+    for (const m of text.matchAll(/https?:\/\/[^\s<>"]*[^\s<>".,;:)]/g)) {
+      out.push(text.slice(last, m.index), el("a", { href: m[0], rel: "noopener", text: m[0] })); last = m.index + m[0].length;
+    }
+    out.push(text.slice(last));
+    return out;
+  }
   function referencesList(refs) {
     const ul = el("ul", { class: "refs" });
     const item = (label, url) => {
       const isUrl = typeof url === "string" && /^https?:\/\//.test(url);
-      ul.append(el("li", {}, isUrl ? el("a", { href: url, rel: "noopener", text: label || url }) : (label ? label + " : " : ""), isUrl ? null : String(url)));
+      ul.append(el("li", {}, isUrl ? el("a", { href: url, rel: "noopener", text: label || url }) : (label ? label + " : " : ""), ...(isUrl ? [] : linkify(String(url)))));
     };
     if (Array.isArray(refs)) refs.forEach((r) => item(null, r));
     else if (refs && typeof refs === "object") for (const [k, v] of Object.entries(refs)) item(k, v);
@@ -212,7 +223,7 @@ table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
   function renderSheet() {
     const box = $("sheet"); box.replaceChildren();
     const node = nodes.get(state.selected);
-    if (!node) { box.append(el("div", { class: "empty", text: "Choisissez une règle dans l’arbre." })); return; }
+    if (!node) { put(box, el("div", { class: "empty", text: "Choisissez une règle dans l’arbre." })); return; }
     const r = node.rule;
 
     const crumbs = el("div", { class: "crumbs" });
@@ -224,30 +235,30 @@ table.versions th { font-weight: 600; color: var(--ink-2); font-size: 12px }
     const h2 = el("h2", { text: node.name });
     const copy = el("button", { type: "button", class: "btn small", text: "Copier", title: "Copier le nom de la règle", onclick: async () => {
       try { await navigator.clipboard.writeText(node.name); toast("Nom copié"); } catch (_) { toast("Copie impossible"); } } });
-    box.append(crumbs, el("div", { class: "fullname" }, h2, copy));
-    if (!r) { box.append(el("div", { class: "hint", text: "Espace de noms sans règle propre." })); }
+    put(box, crumbs, el("div", { class: "fullname" }, h2, copy));
+    if (!r) { put(box, el("div", { class: "hint", text: "Espace de noms sans règle propre." })); }
     else {
       const layer = layers.get(r.layer);
       const last = layer.versions.at(-1);
-      box.append(el("div", { class: "tags" },
+      put(box, el("div", { class: "tags" },
         el("a", { class: "tag layer", href: `${REPO}/tree/main/rules/${r.layer}`, rel: "noopener", text: `couche ${r.layer}` }),
         el("span", { class: "tag", text: `version ${last.version}` })));
-      if (r.title) box.append(el("p", { class: "title", text: r.title }));
-      if (r.description) box.append(el("p", { class: "text", text: r.description }));
-      if (r.note) box.append(el("div", { class: "note", text: r.note }));
-      if (r.references) box.append(el("div", { class: "block" }, el("div", { class: "section-h", text: "Références" }), referencesList(r.references)));
-      box.append(el("div", { class: "block" }, el("div", { class: "section-h", text: "Définition" }),
+      if (r.title) put(box, el("p", { class: "title", text: r.title }));
+      if (r.description) put(box, el("p", { class: "text", text: r.description }));
+      if (r.note) put(box, el("div", { class: "note", text: r.note }));
+      if (r.references) put(box, el("div", { class: "block" }, el("div", { class: "section-h", text: "Références" }), referencesList(r.references)));
+      put(box, el("div", { class: "block" }, el("div", { class: "section-h", text: "Définition" }),
         r.definition ? el("pre", { class: "code", text: r.definition }) : el("div", { class: "hint", text: "Aucune : la règle ne porte que sa documentation (un espace de noms)." })));
-      box.append(namesBlock("Utilise", r.uses), namesBlock("Utilisée par", r.usedBy));
-      if (isLayerRoot(r)) box.append(versionsTable(layer));
-      else if (r.changes && r.changes.length) box.append(historyBlock(r));
-      if (r.modeleSocial && r.modeleSocial.length) box.append(el("div", { class: "block" }, el("div", { class: "section-h", text: "Nom dans modele-social 11.1.0" }),
+      put(box, namesBlock("Utilise", r.uses), namesBlock("Utilisée par", r.usedBy));
+      if (isLayerRoot(r)) put(box, versionsTable(layer));
+      else if (r.changes && r.changes.length) put(box, historyBlock(r));
+      if (r.modeleSocial && r.modeleSocial.length) put(box, el("div", { class: "block" }, el("div", { class: "section-h", text: "Nom dans modele-social 11.1.0" }),
         el("div", { class: "mono", text: r.modeleSocial.join(" · ") })));
     }
     if (node.kids.length) {
       const wrap = el("div", { class: "kids" });
       for (const k of node.kids) wrap.append(el("a", { href: hrefOf(k.name), text: lastSeg(k.name) }));
-      box.append(el("div", { class: "block" }, el("div", { class: "section-h", text: `Enfants (${node.kids.length}) · ${node.size - (r ? 1 : 0)} règles dans le sous-arbre` }), wrap));
+      put(box, el("div", { class: "block" }, el("div", { class: "section-h", text: `Enfants (${node.kids.length}) · ${node.size - (r ? 1 : 0)} règles dans le sous-arbre` }), wrap));
     }
   }
   // The rule at the top of a layer: `paie` for the layer periode, a child of `paie` for the others.
