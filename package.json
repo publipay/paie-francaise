@@ -1,7 +1,7 @@
 {
   "name": "paie-francaise",
   "version": "1.0.0",
-  "description": "Bêta : les règles d’une paie française en publicodes, datées et versionnées. Une version publiée peut encore être réécrite.",
+  "description": "Les règles d’une paie française en publicodes, datées et versionnées. Une version publiée peut encore être réécrite.",
   "keywords": [
     "paie",
     "bulletin de paie",
