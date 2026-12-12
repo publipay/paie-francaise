@@ -49,6 +49,7 @@ Ce n’est **pas une source officielle** : les règles sont fournies sans garant
 - `rules/layers.json` : les couches, dans l’ordre où elles se fusionnent.
 - `rules/versions.lock.json` : l’empreinte de chaque version publiée, qui ne change plus.
 - `docs/modele-social.csv` : la correspondance des noms de règles entre modele-social 11.1.0 et `paie`.
+- `scripts/check-journal-officiel.ts` : `npm run check-journal-officiel [-- --since=AAAA-MM-JJ]` liste les textes du Journal officiel parus depuis une date (30 jours par défaut) dont le titre peut changer une paie (SMIC, loi de financement de la sécurité sociale, plafond, cotisations, réduction générale, complémentaire santé, net social…), en signalant ceux que les règles citent déjà. Il lit les sommaires par l’API Légifrance (PISTE) et ne modifie rien : chaque texte se lit avant d’être repris.
 - `scripts/build-site.ts` et `scripts/site/index.html` : la page qui permet de [parcourir les règles](https://publipay.github.io/paie-francaise/), générée dans `site/` par `npm run build-site` et publiée sur GitHub Pages par le workflow `pages.yml`, lancé à la main.
 
 ## Utilisation
