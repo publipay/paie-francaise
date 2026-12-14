@@ -24,7 +24,7 @@ Chaque couche regroupe les règles d’un enfant de `paie`, dans l’ordre de `r
 - **`absences`** : retenues pour absence, absences rémunérées, maintien de salaire légal, indemnités journalières et subrogation, activité partielle, préavis non effectué.
 - **`congés payés`** : acquisition, report en cas de maladie, fractionnement, indemnité de congés (maintien de salaire ou règle du dixième) et indemnité compensatrice.
 - **`avantages en nature`** : nourriture, outils numériques et autres avantages.
-- **`frais`** : titres-restaurant, trajets domicile-travail (abonnement de transports publics, prime de transport, frais de carburant et de recharge, forfait mobilités durables), indemnités kilométriques.
+- **`frais`** : titres-restaurant, trajets domicile-travail (abonnement de transports publics, prime de transport, frais de carburant et de recharge, forfait mobilités durables), indemnités kilométriques, allocations forfaitaires de repas et de télétravail dans les limites du BOSS, frais sur justificatifs.
 - **`rupture`** : préavis légal, salaire de référence, indemnité légale ou conventionnelle de licenciement, rupture conventionnelle et départ ou mise à la retraite, leur régime social et la contribution patronale, indemnités de fin de CDD.
 - **`partage de la valeur`** : la prime de partage de la valeur, ses limites d’exonération, son régime fiscal et son forfait social.
 - **`complémentaire santé`** : dispenses d’adhésion, versement santé, prise en charge intégrale du temps partiel, couverture facultative des ayants droit.
