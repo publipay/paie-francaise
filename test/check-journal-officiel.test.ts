@@ -26,6 +26,7 @@ test("keeps the titles that may change a payroll and drops the health products a
     "LOI n° 2026-1200 du 30 décembre 2026 de financement de la sécurité sociale pour 2027 (1)",
     "Arrêté du 30 novembre 2026 modifiant l'arrêté du 8 juillet 2019 relatif aux modalités d'imputation de la réduction de cotisations patronales",
     "Arrêté du 4 décembre 2026 modifiant l'arrêté du 9 mai 2017 fixant le salaire minimum des journalistes professionnels auteurs d'images fixes rémunérés à la pige",
+    "Décret révisant le barème des saisies et cessions des rémunérations",
   ]) {
     assert.ok(isRelevant(title), title);
   }
@@ -33,6 +34,8 @@ test("keeps the titles that may change a payroll and drops the health products a
     "Avis relatif aux prix de spécialités pharmaceutiques publiés en application de l'article L. 162-16-6 du code de la sécurité sociale",
     "Arrêté du 11 décembre 2026 fixant la rémunération complémentaire de La Banque Postale au titre du livret A",
     "Arrêté du 13 novembre 2026 modifiant le calendrier des inscriptions des concours d'accès à l'échelle de rémunération des professeurs",
+    "LOI n° 2026-1185 du 16 décembre 2026 visant à améliorer les moyens d'action de l'Agence de gestion et de recouvrement des avoirs saisis et confisqués",
+    "Arrêté du 7 décembre 2026 relatif à l'insaisissabilité de biens culturels",
   ]) {
     assert.ok(!isRelevant(title), title);
   }

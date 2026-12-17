@@ -62,6 +62,7 @@ export const RELEVANT = new RegExp(
     "frais professionnels",
     "titres?-restaurant",
     "prélèvement à la source",
+    "(saisies?|cessions?|saisissab\\S*) .*(rémunérations?|salaires?)",
     "impôt sur le revenu",
     "forfait social",
     "versement mobilité",
