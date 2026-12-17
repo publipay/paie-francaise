@@ -32,7 +32,7 @@ Chaque couche regroupe les règles d’un enfant de `paie`, dans l’ordre de `r
 - **`régimes spécifiques`** : Alsace-Moselle, impatriés, déduction forfaitaire spécifique, taux réduits de certaines professions, apprentis, taxe sur les salaires.
 - **`assiettes`** : salaire brut, assiette des cotisations, assiette forfaitaire et plafond de la sécurité sociale proratisé.
 - **`impôt`** : revenu imposable et prélèvement à la source (taux personnalisé ou taux neutre, domiciliation fiscale à l’étranger).
-- **`net`** : net social, net imposable, net avant impôt et net à payer.
+- **`net`** : net social, net imposable, net avant impôt et net à payer ; part saisissable du salaire (saisies, cessions).
 - **`coût employeur`** : le coût total pour l’employeur, aides à l’embauche comprises (emploi franc…).
 
 ## Origine et garantie
