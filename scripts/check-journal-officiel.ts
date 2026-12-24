@@ -45,6 +45,10 @@ export const RELEVANT = new RegExp(
     "allègements?",
     "exonérations?",
     "montant net social",
+    // The resources of these benefits define the net social amount, and the RSA of one person is
+    // the sum never garnished: their decrees do not name the payslip.
+    "prime d'activité",
+    "revenu de solidarité active",
     "complémentaire santé",
     "protection sociale complémentaire",
     "versement santé",
@@ -106,6 +110,7 @@ export const NOISE = new RegExp(
     "fonctionnaires|fonction publique|militaires|magistrats|agents? contractuels|agent territorial",
     "concours",
     "commission du droit local",
+    "aide exceptionnelle de fin d'année",
   ].join("|"),
   "i",
 );
