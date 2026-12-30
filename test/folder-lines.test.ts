@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The rules a payroll application fills for the wage types of a folder (frais 2026.2,
  * avantages-en-nature 2026.2, net 2026.2): the BOSS's limits of the flat-rate allowances at

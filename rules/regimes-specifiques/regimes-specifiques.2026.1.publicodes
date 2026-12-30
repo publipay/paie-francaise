@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Publipay
+# SPDX-License-Identifier: MIT
+
 # Les régimes spécifiques : Alsace-Moselle, déduction forfaitaire spécifique, taux réduits, impatriés, apprentis.
 # Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
 

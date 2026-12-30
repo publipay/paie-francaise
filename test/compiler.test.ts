@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /** The shared compilation and locking of versioned publicodes sources. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

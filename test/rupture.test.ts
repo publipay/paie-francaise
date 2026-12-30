@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The end of a contract (layer `rupture`): the legal notice of a dismissal (C. trav. L1234-1), the
  * legal indemnity of the reason (L1234-9, R1234-1, R1234-2, L1237-7, L1237-13, D1237-1) and the

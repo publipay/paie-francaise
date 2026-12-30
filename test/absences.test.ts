@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The social security's daily allowance of a day of absence (layer `absences` from 2026.2), by the
  * reason, the rank of the day and the pays of reference: the waiting days (CSS R323-1), the second

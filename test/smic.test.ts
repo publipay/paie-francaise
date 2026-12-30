@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The SMIC by territory and date: décret n° 2026-1082 du 25 novembre 2026 (1 December 2026) and
  * décret n° 2026-1196 du 17 décembre 2026 (Mayotte, 1 January 2027), whose notice gives the

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The seizable part of a month's pay (net 2026.3): the annual scale of C. trav. R3252-2 at
  * 1 January 2026, its thresholds raised by 1 740 € for each dependant (R3252-3), and the RSA of one
