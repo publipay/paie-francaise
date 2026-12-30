@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Publipay
+# SPDX-License-Identifier: MIT
+
 # Les absences : retenue, maintien de salaire, indemnités journalières, subrogation, activité partielle, absences rémunérées.
 # Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
 

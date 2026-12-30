@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * Lists the texts of the Journal officiel ("Lois et Décrets") published since a date whose title
  * may change a payroll: SMIC, social security financing act, ceilings, contributions, general

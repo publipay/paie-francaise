@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The net social amount of the pays made from 1 January 2027 (net 2026.4, décret n° 2026-1129 du
  * 2 décembre 2026): the employer's share of the health and provident insurance, below the exemption

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The compilation and the locking of versioned publicodes sources, shared by paie-francaise's
  * layers, the agreements of `conventions-collectives` and the rules versions of an application:

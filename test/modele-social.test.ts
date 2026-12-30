@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * Differential check of the migration from modele-social 11.1.0: every rule of paie-francaise taken
  * from modele-social (docs/modele-social.csv) gives the same value as there, for situations of

@@ -38,6 +38,7 @@
     "check-modele-social": "node scripts/check-modele-social.ts",
     "check-journal-officiel": "node scripts/check-journal-officiel.ts",
     "build-site": "node scripts/build-site.ts",
+    "check-headers": "node scripts/check-headers.ts",
     "build": "npm run compile-rules && tsc -p tsconfig.build.json",
     "typecheck": "npm run compile-rules && tsc --noEmit",
     "test": "npm run compile-rules && node --test \"test/**/*.test.ts\"",

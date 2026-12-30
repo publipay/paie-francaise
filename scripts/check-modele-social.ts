@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * Watch of modele-social's releases (step 4 of the migration, see publipay's
  * src/payroll-core/docs/own-social-model.md): paie-francaise no longer follows modele-social, but

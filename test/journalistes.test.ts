@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The abatement of the journalists' rates (layer `cotisations`, 2026.3): 20 % of the general
  * scheme's rates on the contributions within the ceiling (arrêté du 26 mars 1987, articles 1er to

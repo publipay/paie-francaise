@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Publipay
+# SPDX-License-Identifier: MIT
+
 # La racine `paie`, la date d'évaluation et les bornes de l'année.
 # Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
 

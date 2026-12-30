@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Publipay
+# SPDX-License-Identifier: MIT
+
 # Les assiettes : brut, assiette des cotisations, plafond du mois, assiette forfaitaire.
 # Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
 

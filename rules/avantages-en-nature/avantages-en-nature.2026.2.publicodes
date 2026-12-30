@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Publipay
+# SPDX-License-Identifier: MIT
+
 # Les avantages en nature : nourriture, logement, véhicule, outils numériques.
 # Derived from modele-social 11.1.0 (betagouv/mon-entreprise, MIT license, see LICENSE).
 # Version 2026.2: les cadeaux et bons d'achat d'une rubrique d'un dossier. La part exonérée, remise

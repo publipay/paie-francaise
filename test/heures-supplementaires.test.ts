@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * The hourly rate of the overtime (salaire 2026.2): the pay of a full month tied to the employee's
  * own activity (Cass. soc. 23 September 2009, n° 08-40.636) over the monthly hours of the contract.

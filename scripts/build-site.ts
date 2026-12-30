@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Publipay
+// SPDX-License-Identifier: MIT
+
 /**
  * Builds the rules browser published on GitHub Pages: `site/index.html`, a single page with the
  * tree of the rules under `paie` and, for each rule, its documentation, its definition, the rules it
