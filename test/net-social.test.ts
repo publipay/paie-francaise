@@ -6,6 +6,12 @@
  * 2 décembre 2026): the employer's share of the health and provident insurance, below the exemption
  * limits too, and the versement santé are part of it (BOSS, Montant net social, questions 13, 14
  * and 29); it follows the day of payment (question 35).
+ *
+ * The benefits in kind subject to contributions are part of it, the meals included: « la totalité
+ * des avantages en nature ou en espèces assujettis » (BOSS, Montant net social, II. A. 1, version of
+ * 28 October 2026, read on 2 January 2027). The food the BOSS leaves out is that of the social
+ * activities, exempt from contributions. modele-social 12.0.0 takes every meal out of it: not
+ * followed on purpose.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -49,6 +55,18 @@ describe("net social amount", () => {
     assert.equal(paid, 63);
     assert.equal(above("01/12/2026", allowance), 0);
     assert.equal(above("01/12/2026", { ...allowance, [PAYMENT]: "05/01/2027" }), 63);
+  });
+
+  it("counts the meals the employer provides, subject to contributions", () => {
+    const meals = {
+      "paie . avantages en nature": "oui",
+      "paie . avantages en nature . ntic": "non",
+      "paie . avantages en nature . nourriture": "oui",
+      "paie . avantages en nature . nourriture . repas par mois": "21 repas/mois",
+    };
+    // 21 meals at 5,50 € in 2026 and 5,60 € in 2027, withheld from the net pay, not from the net social amount.
+    assert.equal(above("01/12/2026", meals), 115.5);
+    assert.equal(above("01/01/2027", meals), 60 + 117.6);
   });
 
   it("follows the day of payment, not the month worked", () => {

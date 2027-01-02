@@ -1330,7 +1330,7 @@ salarié . rémunération . indemnités CDD . congés payés . Méthode du dixi�
 salarié . rémunération . indemnités CDD . congés payés . Méthode du maintien de salaire,paie . rupture . indemnités CDD . congés payés . Méthode du maintien de salaire,
 salarié . rémunération . indemnités CDD . congés payés . assiette,paie . rupture . indemnités CDD . congés payés . assiette,
 salarié . rémunération . indemnités CDD . fin de contrat,paie . rupture . indemnités CDD . fin de contrat,
-salarié . rémunération . montant net social,paie . net . social,
+salarié . rémunération . montant net social,paie . net . social,"écart voulu avec la 12.0.0, qui retire les repas fournis : soumis à cotisations, ils comptent (BOSS, Montant net social, II. A. 1, lu le 2 janvier 2027)"
 salarié . rémunération . net,paie . net,
 salarié . rémunération . net . imposable,paie . net . imposable,
 salarié . rémunération . net . imposable . exonération prime d'impatriation,paie . net . imposable . exonération prime d'impatriation,
